@@ -140,10 +140,6 @@
     animation-delay: 0.84s;
   }
 
-  .marquee {
-    animation: marquee var(--marquee-duration, 40s) linear infinite;
-  }
-
   .dots-flow {
     animation: flow 1.8s linear infinite;
   }
@@ -232,12 +228,6 @@
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes flow {
   from {
     transform: translateX(-50%);
@@ -271,10 +261,6 @@
   .echo > span:nth-child(n + 4) {
     transform: scaleY(0.62);
     animation: pulse 1.6s ease-in-out infinite;
-  }
-
-  .marquee {
-    animation-duration: calc(var(--marquee-duration, 40s) * 1.6);
   }
 
   .dots-flow {
