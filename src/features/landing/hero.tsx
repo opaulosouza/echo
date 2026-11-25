@@ -1,39 +1,13 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { ButtonLink } from '@/components/ui/button'
 import { EchoLoader } from '@/components/ui/echo-loader'
-import { GlassNav } from '@/components/ui/glass-nav'
 import { siteLinks } from '@/config/site'
-import { navLinks, waveform } from './content'
+import { waveform } from './content'
 
 export function Hero() {
   return (
     <section id="top" className="rings overflow-hidden bg-accent text-white [--rings-at:50%_75%]">
-      <div className="relative z-10 mx-auto max-w-[1320px] px-5 pt-[18px] sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" aria-label="Echo home" className="press flex items-center">
-            <Image
-              src="/logo.png"
-              alt="Echo"
-              width={60}
-              height={60}
-              className="block h-auto w-[60px]"
-            />
-          </Link>
-          <div className="order-3 w-full sm:order-none sm:w-auto">
-            <GlassNav links={navLinks} label="Sections" />
-          </div>
-          <ButtonLink
-            href={siteLinks.app}
-            variant="light"
-            size="sm"
-            className="lift px-[22px] py-3"
-          >
-            Get started
-          </ButtonLink>
-        </div>
-      </div>
+      <div aria-hidden="true" className="h-[132px] sm:h-[84px]" />
 
       <div className="mx-auto grid max-w-[1320px] px-5 sm:px-8 md:min-h-[680px]">
         <div
@@ -60,6 +34,7 @@ export function Hero() {
           height={1086}
           loading="eager"
           fetchPriority="high"
+          quality={90}
           sizes="(max-width: 760px) 92vw, 700px"
           className="rise relative z-[1] mt-[clamp(96px,16vw,190px)] block h-auto w-[min(700px,92vw)] self-end justify-self-center [--i:2] [grid-area:1/1] md:mt-0"
         />

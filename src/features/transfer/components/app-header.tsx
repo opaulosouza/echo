@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
+import { BrandLogo } from '@/components/ui/brand-logo'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/components/ui/cn'
 import type { AccountView } from '@/shared/contracts'
@@ -23,9 +23,7 @@ export function AppHeader({
   linkHome = true,
 }: AppHeaderProps) {
   const ring = tone === 'red' ? 'border-accent' : 'border-canvas'
-  const logo = (
-    <Image src="/logo.png" alt="Echo" width={58} height={58} className="block h-auto w-[58px]" />
-  )
+  const logo = <BrandLogo height={40} />
   return (
     <header className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-4 px-5 py-[22px] sm:px-8">
       {linkHome ? (

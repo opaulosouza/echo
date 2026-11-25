@@ -8,7 +8,7 @@ export function Ticker() {
         <div className="flex items-center gap-[22px] pr-[22px] font-heading text-[30px] font-bold text-accent uppercase">
           {ticker.map((word, index) => (
             <span key={index} className="inline-flex items-center gap-[22px]">
-              <span>✦</span>
+              <span className="text-white">✦</span>
               {word}
             </span>
           ))}

@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       { protocol: 'https', hostname: '**.scdn.co' },
       { protocol: 'https', hostname: '**.spotifycdn.com' },
