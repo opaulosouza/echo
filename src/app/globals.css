@@ -90,11 +90,11 @@
   }
 
   .screen {
-    animation: rise 0.5s var(--ease-out) both;
+    animation: rise 0.5s var(--ease-out) backwards;
   }
 
   .rise {
-    animation: rise 0.6s var(--ease-out) both;
+    animation: rise 0.6s var(--ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
@@ -144,6 +144,11 @@
     animation: flow 1.8s linear infinite;
   }
 
+  .wave-bar {
+    animation: wave var(--wave-duration, 1.4s) var(--ease-in-out) var(--wave-delay, 0s) infinite
+      alternate;
+  }
+
   .press {
     transition: transform 0.16s var(--ease-out);
   }
@@ -163,7 +168,7 @@
   }
 
   .pop {
-    animation: pop 0.28s var(--ease-out) both;
+    animation: pop 0.28s var(--ease-out) backwards;
   }
 
   .nudge-arrow {
@@ -243,6 +248,24 @@
   }
 }
 
+@keyframes wave {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.38);
+  }
+}
+
+@keyframes wave-soft {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.7);
+  }
+}
+
 @keyframes pop {
   from {
     opacity: 0;
@@ -267,14 +290,17 @@
     animation: none;
   }
 
+  .wave-bar {
+    animation-name: wave-soft;
+    animation-duration: calc(var(--wave-duration, 1.4s) * 1.6);
+  }
+
   .pop {
     animation-name: fade;
   }
 
   .tile,
-  .press,
-  .lift,
-  .nudge-arrow {
+  .lift {
     transition-property: opacity, background-color;
   }
 }
@@ -285,7 +311,7 @@
   }
 
   .reveal.is-visible {
-    animation: rise 0.7s var(--ease-out) both;
+    animation: rise 0.7s var(--ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 }

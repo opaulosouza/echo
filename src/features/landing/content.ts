@@ -106,7 +106,12 @@ export const faqs = [
   },
 ] as const
 
-export const waveform = Array.from({ length: 64 }, (_, index) => {
+export const waveform = Array.from({ length: 168 }, (_, index) => {
   const value = Math.abs(Math.sin(index * 0.55) * Math.cos(index * 0.17)) * 0.85 + 0.15
-  return { height: Math.round(value * 300), opacity: Number((0.12 + value * 0.22).toFixed(2)) }
+  return {
+    height: Math.round(value * 300),
+    opacity: Number((0.12 + value * 0.22).toFixed(2)),
+    duration: Number((1.1 + ((index * 7) % 11) / 10).toFixed(2)),
+    delay: Number((-((index * 13) % 17) / 10).toFixed(2)),
+  }
 })
