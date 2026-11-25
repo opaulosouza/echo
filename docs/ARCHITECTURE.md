@@ -38,13 +38,13 @@ flowchart TB
   Demo -.-> Core
 ```
 
-| Layer | Folder | Knows about | Rules |
-| --- | --- | --- | --- |
-| Domain and use cases | `src/core` | nothing outside itself | No Next.js, React, `fetch` or Spotify DTOs. Enforced by `no-restricted-imports` in `eslint.config.mjs`. |
-| Contracts | `src/shared` | `core` types, Zod | Request and response schemas shared by client and server. |
-| Adapters | `src/server` | `core`, `shared` | Every file imports `server-only`, so it can never end up in the browser bundle. |
-| UI | `src/features`, `src/components` | `core`, `shared` | Cannot import `src/server`. Also enforced by ESLint. |
-| Routing | `src/app` | everything | Pages and route handlers only wire things together. |
+| Layer                | Folder                           | Knows about            | Rules                                                                                                   |
+| -------------------- | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| Domain and use cases | `src/core`                       | nothing outside itself | No Next.js, React, `fetch` or Spotify DTOs. Enforced by `no-restricted-imports` in `eslint.config.mjs`. |
+| Contracts            | `src/shared`                     | `core` types, Zod      | Request and response schemas shared by client and server.                                               |
+| Adapters             | `src/server`                     | `core`, `shared`       | Every file imports `server-only`, so it can never end up in the browser bundle.                         |
+| UI                   | `src/features`, `src/components` | `core`, `shared`       | Cannot import `src/server`. Also enforced by ESLint.                                                    |
+| Routing              | `src/app`                        | everything             | Pages and route handlers only wire things together.                                                     |
 
 ## Ports and adapters
 
@@ -105,16 +105,16 @@ Every request is short, so the whole flow fits serverless limits. The only longe
 
 Errors are typed in `core/domain/errors.ts`:
 
-| Code | HTTP | When |
-| --- | --- | --- |
-| `NOT_CONFIGURED` | 503 | Spotify credentials are missing on the server. |
-| `NOT_CONNECTED` | 401 | The route needs an account that is not connected. |
-| `SESSION_EXPIRED` | 401 | A token refresh failed. |
-| `ACCOUNT_NOT_ALLOWED` | 403 | Spotify refused the account, usually the 5 user limit of development mode. |
-| `RATE_LIMITED` | 429 | Spotify asked to wait longer than the server is willing to wait. Carries `retryAfterSeconds`. |
-| `VALIDATION` | 400 | Bad input, or a request blocked by the `Origin` check. |
-| `UPSTREAM` | 502 | Spotify failed, or answered with something unexpected. |
-| `ABORTED` | 409 | The transfer was cancelled. |
+| Code                  | HTTP | When                                                                                          |
+| --------------------- | ---- | --------------------------------------------------------------------------------------------- |
+| `NOT_CONFIGURED`      | 503  | Spotify credentials are missing on the server.                                                |
+| `NOT_CONNECTED`       | 401  | The route needs an account that is not connected.                                             |
+| `SESSION_EXPIRED`     | 401  | A token refresh failed.                                                                       |
+| `ACCOUNT_NOT_ALLOWED` | 403  | Spotify refused the account, usually the 5 user limit of development mode.                    |
+| `RATE_LIMITED`        | 429  | Spotify asked to wait longer than the server is willing to wait. Carries `retryAfterSeconds`. |
+| `VALIDATION`          | 400  | Bad input, or a request blocked by the `Origin` check.                                        |
+| `UPSTREAM`            | 502  | Spotify failed, or answered with something unexpected.                                        |
+| `ABORTED`             | 409  | The transfer was cancelled.                                                                   |
 
 The server serializes them as `{ error: { code, message, retryAfterSeconds? } }`. The API client validates that body with the same Zod schema and rebuilds an `AppError`, so the runner handles server errors exactly like local ones.
 
@@ -137,14 +137,14 @@ Version specific behavior is isolated in the adapter too. For example, `PUT /me/
 
 ## Decisions and tradeoffs
 
-| Decision | Why | Cost |
-| --- | --- | --- |
-| Modular monolith instead of separate frontend and backend | One deploy, one repo, shared types and schemas, no CORS. The layers keep the boundaries a split would give. | Front and back scale together, which is fine for this workload. |
-| Runner in the browser, small API routes | Works on serverless platforms with short time limits. Progress is real, not polled. Cancelling is just an `AbortSignal`. | The tab must stay open during a transfer. |
-| No database | Nothing personal to leak, nothing to back up, simpler privacy story. | Transfers cannot resume after the tab is closed. |
-| Session in an encrypted cookie | Stateless, works on any host. | Cookie size limits how much can be stored, so only accounts and tokens go there. |
-| Demo gateway as a real adapter | The whole app can be explored without Spotify credentials, and it proves the port abstraction works. | Sample data has to be kept realistic. |
-| Zod everywhere at the edges | Environment, request bodies and Spotify responses are validated where they enter the system. | A little runtime cost per request. |
+| Decision                                                  | Why                                                                                                                      | Cost                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Modular monolith instead of separate frontend and backend | One deploy, one repo, shared types and schemas, no CORS. The layers keep the boundaries a split would give.              | Front and back scale together, which is fine for this workload.                  |
+| Runner in the browser, small API routes                   | Works on serverless platforms with short time limits. Progress is real, not polled. Cancelling is just an `AbortSignal`. | The tab must stay open during a transfer.                                        |
+| No database                                               | Nothing personal to leak, nothing to back up, simpler privacy story.                                                     | Transfers cannot resume after the tab is closed.                                 |
+| Session in an encrypted cookie                            | Stateless, works on any host.                                                                                            | Cookie size limits how much can be stored, so only accounts and tokens go there. |
+| Demo gateway as a real adapter                            | The whole app can be explored without Spotify credentials, and it proves the port abstraction works.                     | Sample data has to be kept realistic.                                            |
+| Zod everywhere at the edges                               | Environment, request bodies and Spotify responses are validated where they enter the system.                             | A little runtime cost per request.                                               |
 
 ## Testing
 

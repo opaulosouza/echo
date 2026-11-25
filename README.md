@@ -21,8 +21,8 @@ Echo copies your playlists, liked songs, saved albums and followed artists from 
 
 It is also a reference project: a Next.js 16 modular monolith with ports and adapters, strict TypeScript, Zod at every boundary, encrypted cookie sessions, tests and CI.
 
-| Choose | Transfer |
-| --- | --- |
+| Choose                                                    | Transfer                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------- |
 | ![Picking playlists in Echo](docs/screenshots/choose.png) | ![A transfer in progress](docs/screenshots/transfer.png) |
 
 ## Contents
@@ -151,12 +151,12 @@ cp .env.example .env.local
 
 Edit `.env.local`:
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `APP_URL` | No | Public URL of the app. Defaults to `http://127.0.0.1:3000`, or to the production domain on Vercel. |
-| `SESSION_SECRET` | Yes | At least 32 characters. Generate one with `openssl rand -base64 32`. |
-| `SPOTIFY_CLIENT_ID` | No | From the Spotify Dashboard. |
-| `SPOTIFY_CLIENT_SECRET` | No | From the Spotify Dashboard. Set both or neither. |
+| Variable                | Required | Description                                                                                        |
+| ----------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `APP_URL`               | No       | Public URL of the app. Defaults to `http://127.0.0.1:3000`, or to the production domain on Vercel. |
+| `SESSION_SECRET`        | Yes      | At least 32 characters. Generate one with `openssl rand -base64 32`.                               |
+| `SPOTIFY_CLIENT_ID`     | No       | From the Spotify Dashboard.                                                                        |
+| `SPOTIFY_CLIENT_SECRET` | No       | From the Spotify Dashboard. Set both or neither.                                                   |
 
 Then start the app and open <http://127.0.0.1:3000> (not `localhost`, or Spotify will reject the redirect):
 
@@ -168,15 +168,15 @@ Without the Spotify variables Echo runs in **demo mode**: the transfer page offe
 
 ### Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Development server on `127.0.0.1:3000` |
-| `npm run build` / `npm start` | Production build and server |
-| `npm run lint` | ESLint, including the layer rules |
-| `npm run typecheck` | Route type generation and `tsc --noEmit` |
-| `npm test` / `npm run test:coverage` | Vitest, with an optional coverage report |
-| `npm run format` / `npm run format:check` | Prettier with the Tailwind plugin |
-| `npm run check` | Format check, lint, typecheck and tests, like CI |
+| Script                                    | What it does                                     |
+| ----------------------------------------- | ------------------------------------------------ |
+| `npm run dev`                             | Development server on `127.0.0.1:3000`           |
+| `npm run build` / `npm start`             | Production build and server                      |
+| `npm run lint`                            | ESLint, including the layer rules                |
+| `npm run typecheck`                       | Route type generation and `tsc --noEmit`         |
+| `npm test` / `npm run test:coverage`      | Vitest, with an optional coverage report         |
+| `npm run format` / `npm run format:check` | Prettier with the Tailwind plugin                |
+| `npm run check`                           | Format check, lint, typecheck and tests, like CI |
 
 ## Deploy on Vercel
 
