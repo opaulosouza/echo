@@ -68,7 +68,7 @@ export function Hero() {
 
           <Image
             src="/hero.webp"
-            alt="Woman with curly hair wearing silver headphones"
+            alt="Woman with long dark hair wearing silver headphones"
             width={1448}
             height={1086}
             loading="eager"
