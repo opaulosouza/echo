@@ -3,9 +3,9 @@
   "framework": "nextjs",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.echo-music.me" }],
-      "destination": "https://echo-music.me/:path*",
+      "destination": "https://echo-music.me/$1",
       "permanent": true
     }
   ]
