@@ -74,8 +74,9 @@ export function Hero() {
             loading="eager"
             fetchPriority="high"
             quality={90}
+            draggable={false}
             sizes="(max-width: 767px) 120vw, 700px"
-            className="rise absolute bottom-0 left-1/2 z-[1] block h-auto w-[var(--pw)] max-w-none -translate-x-1/2 [--i:2] md:relative md:bottom-auto md:left-auto md:w-[var(--pw)] md:translate-x-0 md:self-end md:justify-self-center md:[grid-area:1/1]"
+            className="rise pointer-events-none absolute bottom-0 left-1/2 z-[1] block h-auto w-[var(--pw)] max-w-none -translate-x-1/2 select-none [--i:2] md:relative md:bottom-auto md:left-auto md:w-[var(--pw)] md:translate-x-0 md:self-end md:justify-self-center md:[grid-area:1/1]"
           />
 
           <div className="absolute inset-x-0 bottom-[18px] z-[2] md:relative md:inset-auto md:self-end md:justify-self-end md:pb-14 md:[grid-area:1/1]">
