@@ -1,0 +1,533 @@
+<!--
+  ECHO — REFERÊNCIA VISUAL (mockup)
+  Este ficheiro é o mockup aprovado, exportado de uma ferramenta de design.
+  NÃO é código para copiar tal como está: usa uma sintaxe de template própria
+  (<x-dc>, <sc-if>, <sc-for>, {{holes}}, class Component extends DCLogic).
+  Usa-o como fonte de verdade para: estrutura das secções, textos, cores,
+  tipografia, espaçamentos, animações (CSS no <helmet>) e o fluxo das telas.
+  Reimplementa tudo como componentes React/Next.js com Tailwind.
+  Imagens: /logo.png, /hero.webp (fornecidas pelo autor em /public).
+  /avatar-example.webp é só para o modo demo; em produção usa a foto do /me do Spotify.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Echo prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#121212}
+a{color:#FFFFFF;text-decoration:none}
+details summary::-webkit-details-marker{display:none}
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes fade{from{opacity:0}}
+.screen{animation:rise .5s var(--ease-out) both}
+.rise{animation:rise .6s var(--ease-out) both}.rise:nth-child(2){animation-delay:.07s}.rise:nth-child(3){animation-delay:.14s}.rise:nth-child(4){animation-delay:.21s}
+@keyframes echo{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes echo-soft{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(.62)}}
+.echo{display:flex;align-items:center;gap:var(--g,6px);height:var(--h,48px)}
+.echo>span{width:var(--w,8px);height:100%;border-radius:99px;background:currentColor;animation:echo 1.2s var(--ease-in-out) infinite}
+.echo>span:nth-child(2){animation-delay:.12s}.echo>span:nth-child(3){animation-delay:.24s}
+.echo>span:nth-child(n+4){opacity:.45;animation-name:echo-soft}.echo>span:nth-child(4){animation-delay:.6s}.echo>span:nth-child(5){animation-delay:.72s}.echo>span:nth-child(6){animation-delay:.84s}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes flow{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.track{animation:slide 40s linear infinite}.track.fast{animation-duration:18s}
+.dots{animation:flow 1.8s linear infinite}
+.bar{transform-origin:left;transition:transform .25s linear}
+.demo-btn svg{transition:transform .2s var(--ease-out)}@media (hover:hover) and (pointer:fine){.demo-btn:hover svg{transform:translateX(4px)}}
+.tile{transition:transform .16s var(--ease-out),opacity .2s var(--ease-out)}.tile:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.tile:hover{transform:translateY(-3px)}}
+@keyframes pulse{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.screen,.rise{animation-name:fade}.echo>span{animation:pulse 1.6s ease-in-out infinite}.track,.dots{animation:none}}
+</style>
+</helmet>
+<div style="background: #121212; color: #FFFFFF; font-family: Poppins, system-ui, sans-serif; min-height: 100vh">
+<sc-if value="{{isLanding}}" hint-placeholder-val="{{ true }}">
+<div class="screen">
+<!-- HERO -->
+<section id="top" style="background-color: {{accent}}; background-image: repeating-radial-gradient(circle at 50% 75%, rgba(255,255,255,0.045) 0 2px, transparent 2px 72px); overflow: hidden; color: #FFFFFF">
+<div style="position: relative; z-index: 5; max-width: 1320px; margin: 0 auto; padding: 18px 32px 0">
+<nav style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="#top" aria-label="Echo home" style="display: flex; align-items: center"><img src="/logo.png" alt="Echo" style="width: 60px; height: auto; display: block"></a>
+<div style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; font-weight: 500; padding: 5px; border-radius: 999px; background: linear-gradient(160deg, rgba(255,255,255,0.38), rgba(255,255,255,0.16)); -webkit-backdrop-filter: blur(24px) saturate(120%) brightness(1.12); backdrop-filter: blur(24px) saturate(120%) brightness(1.12); border: 1px solid rgba(255,255,255,0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 2px rgba(255,255,255,0.2), 0 10px 28px rgba(0,0,0,0.14)">
+<a href="#top" style="padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,0.95); color: #0B0B0C; box-shadow: 0 2px 8px rgba(0,0,0,0.12)">Home</a>
+<a href="#how" style="padding: 9px 18px; border-radius: 999px; color: #FFFFFF">How it works</a>
+<a href="#what" style="padding: 9px 18px; border-radius: 999px; color: #FFFFFF">What moves</a>
+<a href="#faq" style="padding: 9px 18px; border-radius: 999px; color: #FFFFFF">FAQ</a>
+</div>
+<a href="#app" onClick="{{go}}" style="background: #FFFFFF; color: #0B0B0C; font-weight: 600; font-size: 14px; padding: 12px 22px; border-radius: 999px">Get started</a>
+</nav>
+</div>
+
+<div style="max-width: 1320px; margin: 0 auto; padding: 0 32px; display: grid; min-height: 680px">
+<div style="grid-area: 1 / 1; align-self: center; display: flex; align-items: center; justify-content: space-between; height: 340px; margin-top: -40px" aria-hidden="true">
+<sc-for list="{{wave}}" as="w" hint-placeholder-count="64"><span style="width: 4px; border-radius: 4px; background: #FFFFFF; height: {{w.h}}; opacity: {{w.o}}"></span></sc-for>
+</div>
+<h1 style="grid-area: 1 / 1; align-self: start; margin: 8px 0 0; font-family: Anton, Oswald, sans-serif; font-weight: 400; font-size: clamp(140px, 25vw, 360px); line-height: 0.9; letter-spacing: 0.01em; text-align: center; text-transform: uppercase; color: #FFFFFF">Echo</h1>
+<img src="/hero.webp" alt="Woman with curly hair wearing silver headphones" style="position: relative; z-index: 1; grid-area: 1 / 1; justify-self: center; align-self: end; width: min(700px, 92vw); height: auto; display: block">
+<div style="position: relative; z-index: 2; grid-area: 1 / 1; align-self: end; justify-self: start; padding-bottom: 48px; display: flex; flex-direction: column; gap: 14px; max-width: 320px">
+<p style="margin: 0; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.15; text-transform: uppercase">Move your Spotify library<br>to a new account.</p>
+<span style="font-family: Anton, sans-serif; font-size: 72px; line-height: 0.9">FREE.</span>
+<span style="font-size: 13px">Open source · No passwords stored</span>
+</div>
+<div style="position: relative; z-index: 2; grid-area: 1 / 1; align-self: end; justify-self: end; padding-bottom: 56px">
+<a href="#app" onClick="{{go}}" class="demo-btn" style="display: flex; align-items: center; gap: 14px; padding: 10px 22px 10px 10px; border-radius: 999px; color: #FFFFFF; background: linear-gradient(160deg, rgba(255,255,255,0.38), rgba(255,255,255,0.16)); -webkit-backdrop-filter: blur(24px) saturate(120%) brightness(1.12); backdrop-filter: blur(24px) saturate(120%) brightness(1.12); border: 1px solid rgba(255,255,255,0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 2px rgba(255,255,255,0.2), 0 10px 28px rgba(0,0,0,0.14)">
+<span style="width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; color: {{accent}}; display: flex; align-items: center; justify-content: center"><span class="echo" style="--h: 20px; --w: 3px; --g: 2px" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span></span>
+<span style="display: flex; flex-direction: column; line-height: 1.2"><span style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 18px; letter-spacing: 0.05em; text-transform: uppercase">Log in with Spotify</span><span style="font-size: 12px; opacity: 0.85">Quick and secure. Nothing stored.</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</a>
+</div>
+</div>
+</section>
+
+<!-- TICKER -->
+<div style="background: #000000; padding: 26px 0; overflow: hidden; white-space: nowrap">
+<div class="track" style="display: inline-flex; width: max-content; padding-right: 22px; gap: 22px; align-items: center; font-family: Oswald, sans-serif; font-weight: 700; font-size: 30px; text-transform: uppercase; color: {{accentLight}}">
+<sc-for list="{{ticker}}" as="t" hint-placeholder-count="12"><span style="display: inline-flex; align-items: center; gap: 22px"><span aria-hidden="true">✦</span>{{t}}</span></sc-for>
+</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background: #181818; color: #FFFFFF">
+<div style="max-width: 1320px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 16px">
+<h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 8vw, 104px); line-height: 0.92; text-transform: uppercase">Three steps.<br><span style="color: {{accentLight}}">Zero copy and paste.</span></h2>
+<p style="margin: 0; max-width: 360px; font-size: 16px; line-height: 1.6; color: #B3B3B3">Connect both accounts, pick what to bring, and watch it move. Your old account stays exactly as it is.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0; border-top: 2px solid #FFFFFF">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<div style="padding: 32px 28px 8px 0; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: Anton, sans-serif; font-size: 64px; line-height: 1; color: {{accentLight}}">{{s.n}}</span>
+<h3 style="margin: 0; font-family: Oswald, sans-serif; font-weight: 600; font-size: 26px; text-transform: uppercase">{{s.title}}</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #B3B3B3">{{s.text}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- WHAT MOVES -->
+<section id="what" style="background: #121212">
+<div style="max-width: 1320px; margin: 0 auto; padding: 96px 32px; display: flex; flex-direction: column; gap: 48px">
+<h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 8vw, 104px); line-height: 0.92; text-transform: uppercase">Your whole library.<br><span style="color: {{accentLight}}">Same order.</span></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<sc-for list="{{features}}" as="f" hint-placeholder-count="4">
+<div style="background: #1F1F1F; border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px; min-height: 230px">
+<span style="width: 52px; height: 52px; border-radius: 50%; background: {{accent}}; display: inline-flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.icon}}"/></svg></span>
+<h3 style="margin: 0; font-family: Oswald, sans-serif; font-weight: 600; font-size: 26px; text-transform: uppercase">{{f.title}}</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #B3B3B3">{{f.text}}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #8D8D93; max-width: 780px">Playlists made by other people are followed on the new account rather than copied, because Spotify only shares the tracks of playlists you own or collaborate on. Local files can't be transferred.</p>
+</div>
+</section>
+
+<!-- DEMO PREVIEW -->
+<section id="demo" style="background-color: {{accent}}; color: #FFFFFF">
+<div style="max-width: 1320px; margin: 0 auto; padding: 96px 32px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 96px); line-height: 0.92; text-transform: uppercase">Watch it<br>move.</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; max-width: 420px">Live progress, a full report at the end, and duplicates skipped automatically. Log in with Spotify in seconds. We never store your data.</p>
+<a href="#app" onClick="{{go}}" style="align-self: flex-start; background: #0B0B0C; color: #FFFFFF; font-weight: 600; padding: 15px 26px; border-radius: 999px">Log in with Spotify</a>
+</div>
+<div style="flex: 1 1 480px; min-width: 0; background: #0B0B0C; border-radius: 28px; padding: 28px; color: #FFFFFF; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 38px; height: 38px; border-radius: 50%; background: #2A2A2F; display: inline-flex; align-items: center; justify-content: center; font-weight: 600">A</span><div><div style="font-weight: 600; font-size: 14px">alex.old</div><div style="font-size: 12px; color: #8D8D93">From</div></div></div>
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{accentLight}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 38px; height: 38px; border-radius: 50%; background: {{accent}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-weight: 600">A</span><div><div style="font-weight: 600; font-size: 14px">alex.new</div><div style="font-size: 12px; color: #8D8D93">To</div></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-family: Oswald, sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: 0.04em"><span>Transferring</span><span style="color: {{accentLight}}">68%</span></div>
+<div style="height: 10px; background: #26262A; border-radius: 999px; overflow: hidden"><div style="width: 68%; height: 100%; background: {{accent}}"></div></div>
+</div>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #222226">
+<span style="width: 38px; height: 38px; border-radius: 8px; background: {{row.cover}}; flex: none"></span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 500">{{row.name}}</div><div style="font-size: 12px; color: #8D8D93">{{row.meta}}</div></div>
+<span style="font-family: Oswald, sans-serif; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: {{row.statusColor}}">{{row.status}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background: #181818; color: #FFFFFF">
+<div style="max-width: 1320px; margin: 0 auto; padding: 96px 32px; display: flex; flex-wrap: wrap; gap: 48px">
+<h2 style="flex: 1 1 320px; margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 96px); line-height: 0.92; text-transform: uppercase">Got<br><span style="color: {{accentLight}}">questions?</span></h2>
+<div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; border-top: 2px solid #FFFFFF">
+<sc-for list="{{faqs}}" as="q" hint-placeholder-count="6">
+<details style="border-bottom: 1px solid #2E2E2E; padding: 22px 0">
+<summary style="cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; font-family: Oswald, sans-serif; font-weight: 600; font-size: 22px; text-transform: uppercase">{{q.q}}<span aria-hidden="true" style="color: {{accentLight}}">+</span></summary>
+<p style="margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: #B3B3B3; max-width: 640px">{{q.a}}</p>
+</details>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="start" style="background-color: {{accent}}; background-image: repeating-radial-gradient(circle at 50% 120%, rgba(255,255,255,0.045) 0 2px, transparent 2px 72px); color: #FFFFFF">
+<div style="max-width: 1320px; margin: 0 auto; padding: 110px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px">
+<h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(64px, 10vw, 150px); line-height: 0.9; text-transform: uppercase">New account.<br>Same soundtrack.</h2>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<a href="#app" onClick="{{go}}" style="background: #FFFFFF; color: #0B0B0C; font-weight: 600; font-size: 16px; padding: 16px 28px; border-radius: 999px">Start transfer</a>
+
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background: #000000">
+<div style="max-width: 1320px; margin: 0 auto; padding: 28px 32px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px; color: #8D8D93">
+<span>Echo is an independent open source project, not affiliated with Spotify.</span>
+<span><a href="https://github.com/Paulosouzx" style="color: #D6D6DA">GitHub</a> · Built by <a href="https://paulosouzx.netlify.app" style="color: #D6D6DA">Paulo Souza</a> · MIT</span>
+</div>
+</footer>
+</div>
+</sc-if>
+<!-- ============ APP: CONNECT ============ -->
+<sc-if value="{{isConnect}}" hint-placeholder-val="{{ false }}">
+<section class="screen" style="min-height: 100vh; background-color: {{accent}}; background-image: repeating-radial-gradient(circle at 50% 110%, rgba(255,255,255,0.045) 0 2px, transparent 2px 72px); color: #FFFFFF">
+<header style="max-width: 1320px; margin: 0 auto; padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#top" onClick="{{goHome}}" style="display: flex; align-items: center; gap: 10px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 26px">
+<img src="/logo.png" alt="Echo" style="width: 58px; height: auto; display: block"></a>
+<span style="font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase">01 / 03 · Connect</span>
+<div style="display: flex; align-items: center; gap: 12px"><span style="display: flex; align-items: center"><img src="/avatar-example.webp" alt="alex.old" title="alex.old" style="width: 38px; height: 38px; border-radius: 50%; border: 2px solid {{accent}}; display: block; filter: grayscale(0.6)"><sc-if value="{{destConnected}}" hint-placeholder-val="{{ false }}"><img src="/avatar-example.webp" alt="alex.new" title="alex.new" style="width: 38px; height: 38px; border-radius: 50%; margin-left: -12px; border: 2px solid {{accent}}; display: block"></sc-if></span><button type="button" onClick="{{goHome}}" style="font: inherit; font-size: 14px; font-weight: 600; color: #FFFFFF; background: rgba(0,0,0,0.18); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer">Sign out</button></div>
+</header>
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 32px 64px; display: flex; flex-direction: column; gap: 56px">
+<h1 class="rise" style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(72px, 10vw, 156px); line-height: 0.88; text-transform: uppercase">Two accounts.<br>One library.</h1>
+<div class="rise" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 0.55fr) minmax(0, 1fr); align-items: center; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase">From</span>
+<div style="display: flex; align-items: center; gap: 18px"><img src="/avatar-example.webp" alt="" style="width: 96px; height: 96px; border-radius: 50%; border: 3px solid #FFFFFF; display: block; filter: grayscale(0.6)"><div><div style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.1">alex.old</div><div style="font-size: 14px">142 playlists · 1,812 liked songs</div></div></div>
+<span style="align-self: flex-start; font-size: 13px; font-weight: 600; background: rgba(0,0,0,0.2); padding: 6px 12px; border-radius: 999px">✓ Connected</span>
+</div>
+<div style="overflow: hidden; height: 10px" aria-hidden="true"><div class="dots" style="display: flex; gap: 14px; width: 200%"><sc-for list="{{dots}}" as="d" hint-placeholder-count="40"><span style="flex: none; width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF; opacity: {{d.o}}"></span></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 18px; min-height: 190px; justify-content: center">
+<span style="font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase">To</span>
+<sc-if value="{{destIdle}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 18px"><span style="width: 96px; height: 96px; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.7); display: inline-flex; align-items: center; justify-content: center; font-size: 36px">+</span><div><div style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.1">New account</div><div style="font-size: 14px">Sign in with a different Spotify account</div></div></div>
+<button type="button" onClick="{{connectDest}}" style="align-self: flex-start; font: inherit; font-weight: 600; font-size: 15px; color: #0B0B0C; background: #FFFFFF; border: 0; border-radius: 999px; padding: 14px 24px; cursor: pointer">Connect with Spotify</button>
+</sc-if>
+<sc-if value="{{destConnecting}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 22px"><div class="echo" style="--h: 72px; --w: 9px; --g: 7px; color: #FFFFFF" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div><div><div style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.1">Waiting for Spotify…</div><div style="font-size: 14px">Finish signing in on the Spotify page</div></div></div>
+</sc-if>
+<sc-if value="{{destConnected}}" hint-placeholder-val="{{ false }}">
+<div class="rise" style="display: flex; align-items: center; gap: 18px"><img src="/avatar-example.webp" alt="" style="width: 96px; height: 96px; border-radius: 50%; border: 3px solid #0B0B0C; display: block"><div><div style="font-family: Oswald, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.1">alex.new</div><div style="font-size: 14px">Empty library · ready</div></div></div>
+<span style="align-self: flex-start; font-size: 13px; font-weight: 600; background: rgba(0,0,0,0.2); padding: 6px 12px; border-radius: 999px">✓ Connected</span>
+</sc-if>
+</div>
+</div>
+<div class="rise" style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.35); padding-top: 28px">
+<p style="margin: 0; font-size: 14px; max-width: 60ch">Not the right account? Tap "Not you?" on Spotify's page. Nothing is stored: access lives in an encrypted cookie and is deleted when you leave.</p>
+<sc-if value="{{destConnected}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{goLoading}}" style="font: inherit; font-weight: 600; font-size: 16px; color: #0B0B0C; background: #FFFFFF; border: 0; border-radius: 999px; padding: 16px 30px; cursor: pointer">Continue</button></sc-if>
+<sc-if value="{{destNotConnected}}" hint-placeholder-val="{{ true }}"><button type="button" aria-disabled="true" style="font: inherit; font-weight: 600; font-size: 16px; color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.18); border: 0; border-radius: 999px; padding: 16px 30px">Continue</button></sc-if>
+</div>
+</main>
+</section>
+</sc-if>
+
+<!-- ============ APP: LOADING LIBRARY ============ -->
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+<section class="screen" style="min-height: 100vh; background-color: {{accent}}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 64px 32px; box-sizing: border-box; text-align: center">
+<div class="echo" style="--h: 160px; --w: 20px; --g: 14px; color: #FFFFFF" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<h1 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 104px); line-height: 0.9; text-transform: uppercase">Reading your library</h1>
+<p role="status" style="margin: 0; font-family: Oswald, sans-serif; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums">{{loadLabel}}</p>
+</section>
+</sc-if>
+
+<!-- ============ APP: CHOOSE ============ -->
+<sc-if value="{{isChoose}}" hint-placeholder-val="{{ false }}">
+<section class="screen" style="min-height: 100vh; background: #121212; color: #FFFFFF; display: flex; flex-direction: column">
+<header style="width: 100%; max-width: 1320px; margin: 0 auto; padding: 22px 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#top" onClick="{{goHome}}" style="display: flex; align-items: center; gap: 10px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 26px">
+<img src="/logo.png" alt="Echo" style="width: 58px; height: auto; display: block"></a>
+<span style="font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: #A7A7AD">02 / 03 · Choose</span>
+<div style="display: flex; align-items: center; gap: 12px"><span style="display: flex; align-items: center"><img src="/avatar-example.webp" alt="alex.old" title="alex.old" style="width: 38px; height: 38px; border-radius: 50%; border: 2px solid #121212; display: block; filter: grayscale(0.6)"><img src="/avatar-example.webp" alt="alex.new" title="alex.new" style="width: 38px; height: 38px; border-radius: 50%; margin-left: -12px; border: 2px solid #121212; display: block"></span><button type="button" onClick="{{goHome}}" style="font: inherit; font-size: 14px; font-weight: 600; color: #FFFFFF; background: none; border: 1px solid #3A3A40; border-radius: 999px; padding: 10px 18px; cursor: pointer">Sign out</button></div>
+</header>
+<main style="flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 24px 32px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+<div class="rise" style="display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap">
+<h1 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(64px, 8vw, 120px); line-height: 0.88; text-transform: uppercase">Pick your<br><span style="color: {{accentLight}}">music.</span></h1>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" class="tile" style="font: inherit; color: #FFFFFF; background: {{c.bg}}; border: 1px solid {{c.border}}; border-radius: 999px; padding: 12px 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px"><span style="font-weight: 600">{{c.mark}} {{c.label}}</span><span style="font-size: 13px; opacity: 0.8">{{c.count}}</span></button>
+</sc-for>
+</div>
+</div>
+<div class="rise" style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; gap: 6px; font-size: 14px"><span style="padding: 8px 16px; border-radius: 999px; background: #FFFFFF; color: #121212; font-weight: 600">All</span><span style="padding: 8px 16px; border-radius: 999px; border: 1px solid #3A3A40">Mine</span><span style="padding: 8px 16px; border-radius: 999px; border: 1px solid #3A3A40">Following</span></div>
+<span style="font-size: 14px; color: #A7A7AD">Showing 12 of 142 playlists · tap to include or skip</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 22px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<button type="button" aria-pressed="{{t.on}}" onClick="{{t.toggle}}" class="tile" style="font: inherit; color: #FFFFFF; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; opacity: {{t.opacity}}">
+<span style="position: relative; display: block; aspect-ratio: 1; border-radius: 14px; background: {{t.color}}; overflow: hidden">
+<span style="position: absolute; left: 12px; bottom: -14px; font-family: Anton, sans-serif; font-size: 110px; line-height: 1; color: rgba(255,255,255,0.16)">{{t.letter}}</span>
+<span style="position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: {{t.checkBg}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">{{t.mark}}</span>
+</span>
+<span><span style="display: block; font-weight: 600; font-size: 15px">{{t.name}}</span><span style="font-size: 13px; color: #A7A7AD">{{t.meta}}</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+</main>
+<div style="position: sticky; bottom: 0; background-color: {{accent}}">
+<div style="max-width: 1320px; margin: 0 auto; padding: 18px 32px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap">
+<p style="margin: 0; font-size: 15px">{{summary}}</p>
+<div style="display: flex; gap: 8px; align-items: center">
+<button type="button" onClick="{{goConnect}}" style="font: inherit; font-size: 15px; font-weight: 600; color: #FFFFFF; background: none; border: 0; padding: 14px 16px; cursor: pointer">Back</button>
+<button type="button" onClick="{{startTransfer}}" style="font: inherit; font-size: 15px; font-weight: 600; color: #0B0B0C; background: #FFFFFF; border: 0; border-radius: 999px; padding: 14px 28px; cursor: pointer">Start transfer</button>
+</div>
+</div>
+</div>
+</section>
+</sc-if>
+
+<!-- ============ APP: TRANSFER ============ -->
+<sc-if value="{{isTransfer}}" hint-placeholder-val="{{ false }}">
+<section class="screen" style="min-height: 100vh; background-color: {{accent}}; background-image: repeating-radial-gradient(circle at 80% 120%, rgba(255,255,255,0.045) 0 2px, transparent 2px 72px); color: #FFFFFF; display: flex; flex-direction: column; overflow: hidden">
+<header style="width: 100%; max-width: 1320px; margin: 0 auto; padding: 22px 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<span style="display: flex; align-items: center; gap: 10px; font-family: Oswald, sans-serif; font-weight: 700; font-size: 26px"><img src="/logo.png" alt="Echo" style="width: 58px; height: auto; display: block"></span>
+<span style="font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase">03 / 03 · Transfer</span>
+<div style="display: flex; align-items: center; gap: 12px"><span style="display: flex; align-items: center"><img src="/avatar-example.webp" alt="alex.old" title="alex.old" style="width: 38px; height: 38px; border-radius: 50%; border: 2px solid {{accent}}; display: block; filter: grayscale(0.6)"><img src="/avatar-example.webp" alt="alex.new" title="alex.new" style="width: 38px; height: 38px; border-radius: 50%; margin-left: -12px; border: 2px solid {{accent}}; display: block"></span><button type="button" onClick="{{goChoose}}" style="font: inherit; font-size: 14px; font-weight: 600; color: #FFFFFF; background: rgba(0,0,0,0.18); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer">Cancel</button></div>
+</header>
+<main style="flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 16px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span role="status" style="font-family: Anton, sans-serif; font-size: clamp(160px, 21vw, 300px); line-height: 0.82; font-variant-numeric: tabular-nums">{{progressLabel}}</span>
+<span style="font-size: 18px">{{currentLabel}}</span>
+</div>
+<div class="echo" style="--h: 150px; --w: 18px; --g: 12px; color: #FFFFFF; margin-bottom: 18px" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<div style="height: 14px; background: rgba(0,0,0,0.22); border-radius: 999px; overflow: hidden"><div class="bar" style="height: 100%; background: #FFFFFF; border-radius: 999px; transform: scaleX({{progressScale}})"></div></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="5">
+<span style="display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: {{s.bg}}; color: {{s.color}}; border: 1px solid {{s.border}}; font-size: 14px; font-weight: 600">
+<sc-if value="{{s.isNow}}" hint-placeholder-val="{{ false }}"><span class="echo" style="--h: 14px; --w: 3px; --g: 2px" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span></sc-if>
+{{s.mark}} {{s.label}}</span>
+</sc-for>
+</div>
+</main>
+<div style="overflow: hidden; padding: 8px 0 48px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)" aria-hidden="true">
+<div class="track fast" style="display: flex; gap: 18px; width: max-content">
+<sc-for list="{{conveyor}}" as="c" hint-placeholder-count="24"><span style="flex: none; width: 120px; height: 120px; border-radius: 12px; background: {{c.color}}; position: relative; overflow: hidden"><span style="position: absolute; left: 8px; bottom: -10px; font-family: Anton, sans-serif; font-size: 80px; line-height: 1; color: rgba(255,255,255,0.18)">{{c.letter}}</span></span></sc-for>
+</div>
+</div>
+</section>
+</sc-if>
+
+<!-- ============ APP: DONE ============ -->
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<section class="screen" style="min-height: 100vh; background-color: {{accent}}; background-image: repeating-radial-gradient(circle at 50% 120%, rgba(255,255,255,0.045) 0 2px, transparent 2px 72px); color: #FFFFFF">
+<main style="max-width: 1320px; margin: 0 auto; padding: 72px 32px; display: flex; flex-direction: column; gap: 48px">
+<div class="rise" style="display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(150px, 22vw, 320px); line-height: 0.82; text-transform: uppercase">Done.</h1>
+<p style="margin: 0; font-size: 20px">Your library now lives on <strong>alex.new</strong>. The old account wasn't touched.</p>
+</div>
+<div class="rise" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; border-top: 2px solid #FFFFFF">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="padding: 24px 24px 0 0"><div style="font-family: Anton, sans-serif; font-size: 80px; line-height: 1">{{s.value}}</div><div style="font-family: Oswald, sans-serif; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase">{{s.label}}</div></div>
+</sc-for>
+</div>
+<div class="rise" style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap">
+<p style="margin: 0; font-size: 15px">24 playlists from other people were followed · 3 local files were skipped</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="https://open.spotify.com" style="background: #FFFFFF; color: #0B0B0C; font-weight: 600; font-size: 16px; padding: 16px 28px; border-radius: 999px">Open Spotify</a>
+<button type="button" onClick="{{goHome}}" style="font: inherit; font-weight: 600; font-size: 16px; color: #FFFFFF; background: none; border: 2px solid #FFFFFF; border-radius: 999px; padding: 14px 28px; cursor: pointer">Back to home</button>
+</div>
+</div>
+</main>
+</section>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#A80D15","options":["#A80D15","#B5121B","#95060F","#E2011A"]},"$preview":{"width":1440,"height":4350}}'>
+class Component extends DCLogic {
+  state = { screen: 'landing', dest: 'idle', loadCount: 0, progress: 0, off: {}, lib: { liked: true, albums: true, artists: true } };
+  timers = [];
+
+  componentWillUnmount() { this.clear(); }
+  clear() { this.timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); this.timers = []; }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  every(fn, ms) { const id = setInterval(fn, ms); this.timers.push(id); return id; }
+  go(screen, extra = {}) {
+    this.clear();
+    this.setState({ screen, ...extra });
+    try { window.scrollTo({ top: 0 }); } catch (e) { /* sandboxed preview */ }
+  }
+  nav(screen, extra) { return (e) => { if (e && e.preventDefault) e.preventDefault(); this.go(screen, extra); }; }
+
+  connectDest = () => {
+    this.setState({ dest: 'connecting' });
+    this.later(() => this.setState({ dest: 'connected' }), 1600);
+  };
+  goLoading = () => {
+    this.go('loading', { loadCount: 0 });
+    const id = this.every(() => {
+      const next = Math.min(1812, this.state.loadCount + 47);
+      this.setState({ loadCount: next });
+      if (next >= 1812) { clearInterval(id); this.later(() => this.go('choose'), 500); }
+    }, 45);
+  };
+  startTransfer = () => {
+    this.go('transfer', { progress: 0 });
+    const id = this.every(() => {
+      const p = Math.min(100, this.state.progress + 1);
+      this.setState({ progress: p });
+      if (p >= 100) { clearInterval(id); this.later(() => this.go('done'), 700); }
+    }, 110);
+  };
+
+  renderVals() {
+    const accent = this.props.accent ?? '#A80D15';
+    const accentLight = accent; // same red everywhere, as requested
+    const { screen, dest, loadCount, progress, off, lib } = this.state;
+    const fmt = (n) => n.toLocaleString('en-US');
+
+    const playlists = [
+      { id: 'p1', name: 'Late night drives', meta: '86 tracks · copy', mine: true, color: '#3E4F6E', letter: 'L' },
+      { id: 'p2', name: 'Gym rotation', meta: '52 tracks · copy', mine: true, color: '#7A4A33', letter: 'G' },
+      { id: 'p3', name: 'Focus flow', meta: 'by Lena M. · follow', mine: false, color: '#2F6B67', letter: 'F' },
+      { id: 'p4', name: 'Sunday coffee', meta: '41 tracks · copy', mine: true, color: '#6E6A3A', letter: 'S' },
+      { id: 'p5', name: 'Road trip 2025', meta: '133 tracks · copy', mine: true, color: '#6B3A5E', letter: 'R' },
+      { id: 'p6', name: 'Indie discoveries', meta: 'by Marco R. · follow', mine: false, color: '#5A4C2E', letter: 'I' },
+      { id: 'p7', name: 'Old school hip hop', meta: '210 tracks · copy', mine: true, color: '#3F3566', letter: 'O' },
+      { id: 'p8', name: 'Wedding playlist', meta: '64 tracks · copy', mine: true, color: '#7A3B3B', letter: 'W' },
+      { id: 'p9', name: 'Lofi study', meta: 'by Spotify fan · follow', mine: false, color: '#33586E', letter: 'L' },
+      { id: 'p10', name: 'Summer 2024', meta: '98 tracks · copy', mine: true, color: '#7A5E2E', letter: 'S' },
+      { id: 'p11', name: 'Rainy day', meta: '37 tracks · copy', mine: true, color: '#3A4A55', letter: 'R' },
+      { id: 'p12', name: 'Jazz evenings', meta: 'by Ana P. · follow', mine: false, color: '#4E3A2E', letter: 'J' }
+    ];
+    const tiles = playlists.map((p) => {
+      const on = !off[p.id];
+      return {
+        ...p, on,
+        opacity: on ? 1 : 0.4,
+        checkBg: on ? accent : 'rgba(255,255,255,0.18)',
+        mark: on ? '✓' : '',
+        toggle: () => this.setState({ off: { ...this.state.off, [p.id]: on } })
+      };
+    });
+    const copy = tiles.filter((t) => t.on && t.mine).length + 110;
+    const follow = tiles.filter((t) => t.on && !t.mine).length + 20;
+
+    const chipDefs = [
+      { key: 'liked', label: 'Liked songs', count: '1,812' },
+      { key: 'albums', label: 'Albums', count: '94' },
+      { key: 'artists', label: 'Artists', count: '210' }
+    ];
+    const chips = chipDefs.map((c) => {
+      const on = lib[c.key];
+      return {
+        ...c, on,
+        bg: on ? accent : 'transparent',
+        border: on ? accent : '#3A3A40',
+        mark: on ? '✓' : '+',
+        toggle: () => this.setState({ lib: { ...this.state.lib, [c.key]: !on } })
+      };
+    });
+    const extras = chipDefs.filter((c) => lib[c.key]).map((c) => `${c.count} ${c.label.toLowerCase()}`);
+    const summary = [`${copy} playlists to copy`, `${follow} to follow`, ...extras].join(' · ');
+
+    const stageDefs = [
+      { label: 'Your playlists', from: 0, to: 35, total: 118 },
+      { label: 'Followed playlists', from: 35, to: 42, total: 24 },
+      { label: 'Liked songs', from: 42, to: 85, total: 1812 },
+      { label: 'Albums', from: 85, to: 95, total: 94 },
+      { label: 'Artists', from: 95, to: 100, total: 210 }
+    ];
+    let currentLabel = 'Finishing up…';
+    const stages = stageDefs.map((s) => {
+      const done = progress >= s.to;
+      const now = !done && progress >= s.from;
+      if (now) {
+        const n = Math.round(((progress - s.from) / (s.to - s.from)) * s.total);
+        currentLabel = `Copying ${s.label.toLowerCase()}: ${fmt(n)} of ${fmt(s.total)}`;
+      }
+      return {
+        label: s.label,
+        isNow: now,
+        mark: done ? '✓' : '',
+        bg: done ? '#FFFFFF' : now ? 'rgba(0,0,0,0.22)' : 'transparent',
+        color: done ? accent : '#FFFFFF',
+        border: done ? '#FFFFFF' : now ? 'transparent' : 'rgba(255,255,255,0.45)'
+      };
+    });
+
+    const words = ['Playlists', 'Liked songs', 'Saved albums', 'Followed artists', 'Same order', 'No passwords', 'Open source'];
+    const wave = Array.from({ length: 64 }, (_, i) => {
+      const v = Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)) * 0.85 + 0.15;
+      return { h: Math.round(v * 300) + 'px', o: (0.12 + v * 0.22).toFixed(2) };
+    });
+
+    return {
+      accent, accentLight, wave,
+      isLanding: screen === 'landing', isConnect: screen === 'connect', isLoading: screen === 'loading',
+      isChoose: screen === 'choose', isTransfer: screen === 'transfer', isDone: screen === 'done',
+      go: this.nav('connect', { dest: 'idle' }),
+      goHome: this.nav('landing'),
+      goConnect: this.nav('connect'),
+      goChoose: this.nav('choose'),
+      goLoading: this.goLoading,
+      connectDest: this.connectDest,
+      startTransfer: this.startTransfer,
+      destIdle: dest === 'idle', destConnecting: dest === 'connecting',
+      destConnected: dest === 'connected', destNotConnected: dest !== 'connected',
+      dots: Array.from({ length: 40 }, (_, i) => ({ o: (0.35 + (i % 4) * 0.2).toFixed(2) })),
+      loadLabel: `${fmt(loadCount)} songs found`,
+      chips, tiles, summary,
+      progressLabel: `${progress}%`,
+      progressScale: (progress / 100).toFixed(3),
+      currentLabel, stages,
+      conveyor: [...playlists, ...playlists],
+      stats: [
+        { value: '118', label: 'Playlists' },
+        { value: '1,812', label: 'Liked songs' },
+        { value: '94', label: 'Albums' },
+        { value: '210', label: 'Artists' }
+      ],
+      ticker: [...words, ...words],
+      steps: [
+        { n: '01', title: 'Connect both accounts', text: "Sign in with Spotify's official login. Your password never reaches Echo. Tokens stay in an encrypted cookie." },
+        { n: '02', title: 'Choose what to bring', text: 'Pick playlists one by one or all at once, plus liked songs, albums and artists. Duplicates are skipped.' },
+        { n: '03', title: 'Watch it move', text: "Live progress and a final report. It's a copy, not a move. Nothing on the old account changes." }
+      ],
+      features: [
+        { title: 'Playlists', text: 'Recreated with the same name, description, cover and track order.', icon: 'M3 6h12M3 12h12M3 18h8M17 18a2 2 0 1 0 4 0V8l-4 1' },
+        { title: 'Liked songs', text: 'Saved from oldest to newest, so “date added” matches your old account.', icon: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
+        { title: 'Saved albums', text: 'Your album shelf, rebuilt in the order you collected it.', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' },
+        { title: 'Followed artists', text: 'Keep release radar and recommendations working from day one.', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' }
+      ],
+      rows: [
+        { name: 'Late night drives', meta: '86 tracks', status: 'Done', statusColor: accentLight, cover: '#3E4F6E' },
+        { name: 'Liked songs', meta: '1,204 of 1,812', status: '66%', statusColor: '#FFFFFF', cover: '#6B3A5E' },
+        { name: 'Gym rotation', meta: '52 tracks', status: 'Queued', statusColor: '#8D8D93', cover: '#7A4A33' },
+        { name: 'Saved albums', meta: '94 albums', status: 'Queued', statusColor: '#8D8D93', cover: '#2F6B67' },
+        { name: 'Followed artists', meta: '210 artists', status: 'Queued', statusColor: '#8D8D93', cover: '#6E6A3A' }
+      ],
+      faqs: [
+        { q: 'Is it safe to connect my accounts?', a: "You sign in on Spotify's own page, so your password never reaches Echo. Access tokens live in an encrypted, secure cookie, never in a database." },
+        { q: 'Will my old account change?', a: 'No. Everything is copied, not moved. Your old account keeps all its playlists, likes and follows.' },
+        { q: 'Do I need another login, like Google?', a: 'No. Signing in with your two Spotify accounts is all it takes. There are no Echo accounts and nothing is stored.' },
+        { q: "Why can't I log in?", a: 'Spotify limits each developer app to 5 authorised accounts, so this public version only works for invited users. You can run your own copy from GitHub.' },
+        { q: "Does it copy other people's playlists?", a: 'It follows them on your new account. Spotify only shares the tracks of playlists you own or collaborate on.' },
+        { q: 'What about local files?', a: "Local files can't be transferred through Spotify's API, so they are skipped and listed in the final report." }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
