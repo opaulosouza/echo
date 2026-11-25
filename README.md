@@ -1,11 +1,15 @@
 <p align="center">
-  <img src="public/logo.png" alt="Echo" width="96" height="96">
+  <img src="docs/brand.png" alt="Echo" width="240">
 </p>
 
 <h1 align="center">Echo</h1>
 
 <p align="center">
   Move your Spotify library to a new account. Free, open source, nothing stored.
+</p>
+
+<p align="center">
+  <a href="https://echo-music.me"><strong>Open Echo at echo-music.me</strong></a>
 </p>
 
 <p align="center">
@@ -21,9 +25,9 @@ Echo copies your playlists, liked songs, saved albums and followed artists from 
 
 It is also a reference project: a Next.js 16 modular monolith with ports and adapters, strict TypeScript, Zod at every boundary, encrypted cookie sessions, tests and CI.
 
-| Choose                                                    | Transfer                                                 |
-| --------------------------------------------------------- | -------------------------------------------------------- |
-| ![Picking playlists in Echo](docs/screenshots/choose.png) | ![A transfer in progress](docs/screenshots/transfer.png) |
+| Set up                                                            | Choose                                                    | Transfer                                                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
+| ![Pasting your own Spotify Client ID](docs/screenshots/setup.png) | ![Picking playlists in Echo](docs/screenshots/choose.png) | ![A transfer in progress](docs/screenshots/transfer.png) |
 
 ## Contents
 
