@@ -1,20 +1,34 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Anton, Oswald, Poppins } from 'next/font/google'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
+const anton = Anton({ variable: '--font-anton', weight: '400', subsets: ['latin'] })
+const oswald = Oswald({
+  variable: '--font-oswald',
+  weight: ['500', '600', '700'],
+  subsets: ['latin'],
+})
+const poppins = Poppins({
+  variable: '--font-poppins',
+  weight: ['400', '500', '600'],
+  subsets: ['latin'],
+})
 
 export const metadata: Metadata = {
-  title: 'Muda',
+  title: { default: 'Echo · Move your Spotify library to a new account', template: '%s · Echo' },
   description:
-    'Move your Spotify library between accounts: playlists, liked songs, albums and followed artists.',
+    'Copy your playlists, liked songs, saved albums and followed artists to a new Spotify account. Free and open source. Nothing stored.',
+  icons: { icon: '/logo.png' },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#A80D15',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className={`${anton.variable} ${oswald.variable} ${poppins.variable}`}>
+      <body className="min-h-dvh">{children}</body>
     </html>
   )
 }

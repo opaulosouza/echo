@@ -1,26 +1,313 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-accent: #a80d15;
+  --color-ink: #0b0b0c;
+  --color-canvas: #121212;
+  --color-raised: #181818;
+  --color-surface: #1c1c1e;
+  --color-card: #1f1f1f;
+  --color-line: #2a2a2d;
+  --color-line-strong: #3a3a40;
+  --color-divider: #222226;
+  --color-track: #26262a;
+  --color-chip: #2a2a2f;
+  --color-muted: #a7a7ad;
+  --color-soft: #b3b3b3;
+  --color-faint: #8d8d93;
+  --color-quiet: #d6d6da;
+
+  --font-display: var(--font-anton), 'Oswald', sans-serif;
+  --font-heading: var(--font-oswald), sans-serif;
+  --font-body: var(--font-poppins), system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: #ffffff;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.16));
+    -webkit-backdrop-filter: blur(24px) saturate(120%) brightness(1.12);
+    backdrop-filter: blur(24px) saturate(120%) brightness(1.12);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.2),
+      0 10px 28px rgba(0, 0, 0, 0.14);
+  }
+
+  .rings {
+    background-image: repeating-radial-gradient(
+      circle at var(--rings-at, 50% 75%),
+      rgba(255, 255, 255, 0.045) 0 2px,
+      transparent 2px 72px
+    );
+  }
+
+  .screen {
+    animation: rise 0.5s var(--ease-out) both;
+  }
+
+  .rise {
+    animation: rise 0.6s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .echo {
+    display: flex;
+    align-items: center;
+    gap: var(--echo-gap, 6px);
+    height: var(--echo-height, 48px);
+  }
+
+  .echo > span {
+    width: var(--echo-bar, 8px);
+    height: 100%;
+    border-radius: 99px;
+    background: currentColor;
+    transform: scaleY(0.3);
+    animation: echo 1.2s var(--ease-in-out) infinite;
+  }
+
+  .echo > span:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .echo > span:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  .echo > span:nth-child(n + 4) {
+    opacity: 0.45;
+    transform: scaleY(0.2);
+    animation-name: echo-soft;
+  }
+
+  .echo > span:nth-child(4) {
+    animation-delay: 0.6s;
+  }
+
+  .echo > span:nth-child(5) {
+    animation-delay: 0.72s;
+  }
+
+  .echo > span:nth-child(6) {
+    animation-delay: 0.84s;
+  }
+
+  .marquee {
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+
+  .dots-flow {
+    animation: flow 1.8s linear infinite;
+  }
+
+  .press {
+    transition: transform 0.16s var(--ease-out);
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .tile {
+    transition:
+      transform 0.16s var(--ease-out),
+      opacity 0.2s var(--ease-out);
+  }
+
+  .tile:active {
+    transform: scale(0.97);
+  }
+
+  .pop {
+    animation: pop 0.28s var(--ease-out) both;
+  }
+
+  .nudge-arrow {
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover {
+      transform: translateY(-3px);
+    }
+
+    .tile:active {
+      transform: translateY(-3px) scale(0.97);
+    }
+
+    .nudge:hover .nudge-arrow {
+      transform: translateX(4px);
+    }
+
+    .lift {
+      transition:
+        transform 0.2s var(--ease-out),
+        background-color 0.2s var(--ease-out);
+    }
+
+    .lift:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes echo {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes echo-soft {
+  0%,
+  100% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(0.62);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes flow {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .rise {
+    animation-name: fade;
+    animation-duration: 0.3s;
+  }
+
+  .echo > span,
+  .echo > span:nth-child(n + 4) {
+    transform: scaleY(0.62);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  .marquee,
+  .dots-flow {
+    animation: none;
+  }
+
+  .pop {
+    animation-name: fade;
+  }
+
+  .tile,
+  .press,
+  .lift,
+  .nudge-arrow {
+    transition-property: opacity, background-color;
+  }
+}
+
+@media (scripting: enabled) {
+  .reveal:not(.is-visible) {
+    opacity: 0;
+  }
+
+  .reveal.is-visible {
+    animation: rise 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .reveal.is-visible {
+    animation-name: fade;
+    animation-duration: 0.3s;
+  }
+}
+
+.preview-bar {
+  transform: scaleX(0.68);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal .preview-bar {
+    transform: scaleX(0);
+  }
+
+  .reveal.is-visible .preview-bar {
+    transform: scaleX(0.68);
+    transition: transform 1.4s var(--ease-out) 0.35s;
+  }
 }
