@@ -8,6 +8,7 @@ import type { TransferPlan } from '@/core/transfer/transfer-plan'
 import { buildTransferPlan } from '@/core/transfer/transfer-plan'
 import type { TransferReport } from '@/core/transfer/transfer-report'
 import { cn } from '@/components/ui/cn'
+import { scrollToTop } from '@/components/ui/smooth-scroll'
 import { siteLinks } from '@/config/site'
 import type { AccountsResponse } from '@/shared/contracts'
 import { apiClient } from './api-client'
@@ -100,7 +101,7 @@ export function TransferWizard() {
       firstScreen.current = false
       return
     }
-    window.scrollTo({ top: 0 })
+    scrollToTop({ immediate: true })
     document.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true })
   }, [screen])
 

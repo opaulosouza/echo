@@ -51,10 +51,21 @@
     outline-offset: 3px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
   }
 }
 
@@ -262,7 +273,10 @@
     animation: pulse 1.6s ease-in-out infinite;
   }
 
-  .marquee,
+  .marquee {
+    animation-duration: calc(var(--marquee-duration, 40s) * 1.6);
+  }
+
   .dots-flow {
     animation: none;
   }
