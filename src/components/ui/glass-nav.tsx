@@ -13,8 +13,14 @@ interface Pill {
   width: number
 }
 
-export function GlassNav({ links, label }: { links: readonly GlassNavLink[]; label: string }) {
-  const [activeId, setActiveId] = useState(links[0]?.id ?? '')
+interface GlassNavProps {
+  links: readonly GlassNavLink[]
+  label: string
+  activeId: string
+  onSelect: (id: string) => void
+}
+
+export function GlassNav({ links, label, activeId, onSelect }: GlassNavProps) {
   const [pill, setPill] = useState<Pill | null>(null)
   const linkRefs = useRef(new Map<string, HTMLAnchorElement>())
 
@@ -32,35 +38,10 @@ export function GlassNav({ links, label }: { links: readonly GlassNavLink[]; lab
     return () => window.removeEventListener('resize', measure)
   }, [measure])
 
-  useEffect(() => {
-    const sections = links
-      .map((link) => document.getElementById(link.id))
-      .filter((section): section is HTMLElement => section !== null)
-    const visible = new Map<string, number>()
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) visible.set(entry.target.id, entry.intersectionRatio)
-        let best = ''
-        let bestRatio = 0
-        for (const link of links) {
-          const ratio = visible.get(link.id) ?? 0
-          if (ratio > bestRatio) {
-            best = link.id
-            bestRatio = ratio
-          }
-        }
-        if (bestRatio > 0) setActiveId(best)
-      },
-      { rootMargin: '-35% 0px -55% 0px', threshold: [0, 0.01, 0.5, 1] },
-    )
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
-  }, [links])
-
   return (
     <nav
       aria-label={label}
-      className="glass relative flex flex-nowrap gap-0.5 rounded-full p-[5px] text-[13px] font-medium sm:gap-1 sm:text-sm"
+      className="glass relative flex flex-nowrap gap-1 rounded-full p-[5px] text-sm font-medium"
     >
       {pill && (
         <span
@@ -80,9 +61,9 @@ export function GlassNav({ links, label }: { links: readonly GlassNavLink[]; lab
             }}
             href={`#${link.id}`}
             aria-current={active ? 'location' : undefined}
-            onClick={() => setActiveId(link.id)}
+            onClick={() => onSelect(link.id)}
             className={cn(
-              'relative rounded-full px-3 py-[9px] whitespace-nowrap transition-colors duration-300 sm:px-[18px]',
+              'relative rounded-full px-[18px] py-[9px] whitespace-nowrap transition-colors duration-300',
               active ? 'text-ink' : 'text-white',
               active && !pill && 'bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.12)]',
             )}

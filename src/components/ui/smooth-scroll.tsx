@@ -12,6 +12,15 @@ export function scrollToTop(options: { immediate?: boolean } = {}) {
   else window.scrollTo({ top: 0, behavior: options.immediate ? 'instant' : 'smooth' })
 }
 
+export function setScrollLocked(locked: boolean) {
+  if (!instance) {
+    document.documentElement.style.overflow = locked ? 'hidden' : ''
+    return
+  }
+  if (locked) instance.stop()
+  else instance.start()
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     const lenis = new Lenis({
