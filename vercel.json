@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.echo-music.me" }],
+      "destination": "https://echo-music.me/:path*",
+      "permanent": true
+    }
+  ]
 }
