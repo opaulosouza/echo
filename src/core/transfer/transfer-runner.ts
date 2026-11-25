@@ -17,13 +17,22 @@ import { playlistUnits, toPlaylistDraft } from './transfer-plan'
 import type { SaveCounts, TransferReport } from './transfer-report'
 import { emptyReport, hasFailures } from './transfer-report'
 
-export type TransferStage = 'preparing' | 'playlists' | 'liked' | 'albums' | 'artists' | 'done'
+export type TransferStage =
+  'preparing' | 'playlists' | 'following' | 'liked' | 'albums' | 'artists' | 'done'
 
 export type LogLevel = 'info' | 'success' | 'warning' | 'error'
 
 export type TransferEvent =
   | { type: 'log'; level: LogLevel; message: string; at: number }
-  | { type: 'progress'; stage: TransferStage; completedUnits: number; totalUnits: number }
+  | {
+      type: 'progress'
+      stage: TransferStage
+      completedUnits: number
+      totalUnits: number
+      stageCompleted: number
+      stageTotal: number
+    }
+  | { type: 'waiting'; seconds: number }
 
 export interface TransferRunnerOptions {
   executor: TransferExecutor
@@ -49,6 +58,8 @@ export class TransferRunner {
   private completedUnits = 0
   private totalUnits = 0
   private stage: TransferStage = 'preparing'
+  private stageCompleted = 0
+  private stageTotal = 0
 
   constructor(options: TransferRunnerOptions) {
     this.executor = options.executor
@@ -71,28 +82,32 @@ export class TransferRunner {
         ? await this.indexDestination()
         : { names: new Set<string>(), playlistIds: new Set<string>() }
 
-      if (plan.playlistsToCopy.length > 0 || plan.playlistsToFollow.length > 0) {
-        this.enterStage('playlists')
+      if (plan.playlistsToCopy.length > 0) {
+        this.enterStage('playlists', plan.playlistsToCopy.length)
         for (const playlist of plan.playlistsToCopy) {
           await this.copyPlaylist(playlist, plan, destination, report)
         }
+      }
+
+      if (plan.playlistsToFollow.length > 0) {
+        this.enterStage('following', plan.playlistsToFollow.length)
         await this.followPlaylists(plan.playlistsToFollow, destination, report)
       }
 
       if (plan.likedTrackUris.length > 0) {
-        this.enterStage('liked')
+        this.enterStage('liked', plan.likedTrackUris.length)
         this.log('info', `Saving ${plan.likedTrackUris.length} liked songs, oldest first`)
         await this.saveInBatches(plan.likedTrackUris, report.likedTracks, 'liked songs')
       }
 
       if (plan.albumUris.length > 0) {
-        this.enterStage('albums')
+        this.enterStage('albums', plan.albumUris.length)
         this.log('info', `Saving ${plan.albumUris.length} albums, oldest first`)
         await this.saveInBatches(plan.albumUris, report.albums, 'albums')
       }
 
       if (plan.artistUris.length > 0) {
-        this.enterStage('artists')
+        this.enterStage('artists', plan.artistUris.length)
         this.log('info', `Following ${plan.artistUris.length} artists`)
         await this.saveInBatches(plan.artistUris, report.artists, 'artists')
       }
@@ -150,7 +165,7 @@ export class TransferRunner {
     if (plan.skipExistingPlaylists && destination.names.has(normalizeName(draft.name))) {
       report.playlists.skipped.push(draft.name)
       this.log('info', `Skipped "${draft.name}": a playlist with this name already exists`)
-      this.advance(units)
+      this.advance(units, 1)
       return
     }
 
@@ -186,7 +201,8 @@ export class TransferRunner {
       this.log('error', `Could not copy "${draft.name}": ${errorMessage(error)}`)
     }
 
-    this.completedUnits = unitsBefore + units
+    this.completedUnits = Math.min(this.totalUnits, unitsBefore + units)
+    this.stageCompleted += 1
     this.emitProgress()
   }
 
@@ -241,7 +257,7 @@ export class TransferRunner {
       if (destination.playlistIds.has(playlist.id)) {
         report.playlists.skipped.push(playlist.name)
         this.log('info', `Skipped "${playlist.name}": already followed on the destination`)
-        this.advance(1)
+        this.advance(1, 1)
       } else {
         toFollow.push(playlist)
       }
@@ -260,7 +276,7 @@ export class TransferRunner {
         report.playlists.failed.push({ name, reason: 'Spotify refused to follow this playlist' })
         this.log('error', `Could not follow "${name}"`)
       }
-      this.advance(batch.length)
+      this.advance(batch.length, batch.length)
     }
   }
 
@@ -274,7 +290,7 @@ export class TransferRunner {
       if (result.failed.length > 0) {
         this.log('warning', `${result.failed.length} ${label} could not be saved`)
       }
-      this.advance(batch.length)
+      this.advance(batch.length, batch.length)
     }
   }
 
@@ -309,6 +325,7 @@ export class TransferRunner {
         }
         if (attempt > MAX_RATE_LIMIT_RETRIES) throw error
         this.log('warning', `Spotify rate limit reached, waiting ${formatWait(waitSeconds)}`)
+        this.onEvent({ type: 'waiting', seconds: waitSeconds })
         await this.sleep(waitSeconds * 1000, this.signal)
       }
     }
@@ -322,13 +339,16 @@ export class TransferRunner {
     if (this.signal?.aborted) throw new AppError('ABORTED', 'Transfer cancelled')
   }
 
-  private enterStage(stage: TransferStage) {
+  private enterStage(stage: TransferStage, stageTotal = 0) {
     this.stage = stage
+    this.stageCompleted = 0
+    this.stageTotal = stageTotal
     this.emitProgress()
   }
 
-  private advance(units: number) {
+  private advance(units: number, stageItems = 0) {
     this.completedUnits = Math.min(this.totalUnits, this.completedUnits + units)
+    this.stageCompleted = Math.min(this.stageTotal, this.stageCompleted + stageItems)
     this.emitProgress()
   }
 
@@ -338,6 +358,8 @@ export class TransferRunner {
       stage: this.stage,
       completedUnits: this.completedUnits,
       totalUnits: this.totalUnits,
+      stageCompleted: this.stageCompleted,
+      stageTotal: this.stageTotal,
     })
   }
 

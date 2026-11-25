@@ -47,6 +47,11 @@ export interface SourceLibrary {
   followedArtists: FollowedArtist[]
 }
 
+export interface LibrarySummary {
+  playlists: number
+  likedTracks: number
+}
+
 export interface Page<T> {
   items: T[]
   nextOffset: number | null

@@ -2,6 +2,7 @@ import type {
   AccountProfile,
   BatchResult,
   CreatedPlaylist,
+  LibrarySummary,
   Page,
   PlaylistDraft,
   PlaylistSummary,
@@ -12,6 +13,7 @@ import type {
 export interface MusicGateway {
   getProfile(): Promise<AccountProfile>
   getLibrary(): Promise<SourceLibrary>
+  getLibrarySummary(): Promise<LibrarySummary>
   listPlaylists(): Promise<PlaylistSummary[]>
   getPlaylistTracks(playlistId: string, offset: number, limit: number): Promise<Page<PlaylistTrack>>
   getPlaylistCoverJpeg(playlistId: string): Promise<string | null>

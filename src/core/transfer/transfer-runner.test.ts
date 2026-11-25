@@ -91,6 +91,28 @@ describe('TransferRunner', () => {
     expect(executor.listDestinationPlaylists).not.toHaveBeenCalled()
   })
 
+  it('reports progress per stage with item counts', async () => {
+    const { runner, plan, events } = setup()
+
+    await runner.run(plan)
+
+    const progress = events.flatMap((event) => (event.type === 'progress' ? [event] : []))
+    const lastOf = (stage: string) => progress.filter((event) => event.stage === stage).at(-1)
+    expect([...new Set(progress.map((event) => event.stage))]).toEqual([
+      'preparing',
+      'playlists',
+      'following',
+      'liked',
+      'albums',
+      'artists',
+      'done',
+    ])
+    expect(lastOf('playlists')).toMatchObject({ stageCompleted: 2, stageTotal: 2 })
+    expect(lastOf('following')).toMatchObject({ stageCompleted: 1, stageTotal: 1 })
+    expect(lastOf('liked')).toMatchObject({ stageCompleted: 45, stageTotal: 45 })
+    expect(progress.every((event) => event.completedUnits <= event.totalUnits)).toBe(true)
+  })
+
   it('keeps going when one playlist fails', async () => {
     const { runner, plan, executor } = setup()
     executor.createDestinationPlaylist.mockRejectedValueOnce(
@@ -156,7 +178,7 @@ describe('TransferRunner', () => {
   })
 
   it('waits and retries on a short rate limit', async () => {
-    const { runner, plan, executor, sleep } = setup({ ...allOff, likedTracks: true })
+    const { runner, plan, executor, sleep, events } = setup({ ...allOff, likedTracks: true })
     executor.saveToDestinationLibrary.mockRejectedValueOnce(
       new AppError('RATE_LIMITED', 'Too many requests', { retryAfterSeconds: 30 }),
     )
@@ -164,6 +186,7 @@ describe('TransferRunner', () => {
     const report = await runner.run(plan)
 
     expect(sleep).toHaveBeenCalledWith(30_000, undefined)
+    expect(events).toContainEqual({ type: 'waiting', seconds: 30 })
     expect(report.status).toBe('completed')
     expect(report.likedTracks.saved).toBe(45)
   })
