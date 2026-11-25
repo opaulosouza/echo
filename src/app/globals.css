@@ -242,12 +242,6 @@
   }
 }
 
-@keyframes pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
 @keyframes wave {
   from {
     transform: scaleY(1);
@@ -280,10 +274,8 @@
     animation-duration: 0.3s;
   }
 
-  .echo > span,
-  .echo > span:nth-child(n + 4) {
-    transform: scaleY(0.62);
-    animation: pulse 1.6s ease-in-out infinite;
+  .echo > span {
+    animation-duration: 1.9s;
   }
 
   .dots-flow {
