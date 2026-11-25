@@ -95,11 +95,6 @@ export const faqs = [
       'No. Signing in with your two Spotify accounts is all it takes. There are no Echo accounts and nothing is stored.',
   },
   {
-    question: "Why can't I log in?",
-    answer:
-      'Spotify limits each developer app to 5 authorised accounts, so this public version only works for invited users. You can run your own copy from GitHub.',
-  },
-  {
     question: "Does it copy other people's playlists?",
     answer:
       'It follows them on your new account. Spotify only shares the tracks of playlists you own or collaborate on.',
