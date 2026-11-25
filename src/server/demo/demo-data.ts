@@ -40,14 +40,14 @@ export const demoProfiles: Record<DemoAccountKind, AccountProfile> = {
   source: {
     id: 'demosource',
     accountId: 'demo-source-account',
-    displayName: 'alex.old',
+    displayName: 'sara.old',
     imageUrl: '/avatar-example.webp',
     provider: 'demo',
   },
   destination: {
     id: 'demodestination',
     accountId: 'demo-destination-account',
-    displayName: 'alex.new',
+    displayName: 'sara.new',
     imageUrl: '/avatar-example.webp',
     provider: 'demo',
   },
@@ -70,7 +70,7 @@ function own(name: string, trackCount: number, extra: Partial<PlaylistSeed> = {}
     name,
     description: '',
     ownership: 'owned',
-    ownerName: 'alex.old',
+    ownerName: 'sara.old',
     trackCount,
     isPublic: true,
     hasCustomCover: false,
@@ -116,7 +116,7 @@ const sourcePlaylistSeeds: PlaylistSeed[] = [
 ]
 
 const destinationPlaylistSeeds: PlaylistSeed[] = [
-  own('Gym rotation', 20, { ownerName: 'alex.new' }),
+  own('Gym rotation', 20, { ownerName: 'sara.new' }),
 ]
 
 function toSummary(seed: PlaylistSeed, id: string): PlaylistSummary {
@@ -150,7 +150,7 @@ export function demoPlaylistTracks(playlistId: string): PlaylistTrack[] {
   }))
   for (let local = 0; local < seed.localFiles; local += 1) {
     tracks[Math.floor(random() * tracks.length)] = {
-      uri: `spotify:local:alex:demos:take+${local + 1}:180`,
+      uri: `spotify:local:sara:demos:take+${local + 1}:180`,
       isLocal: true,
     }
   }

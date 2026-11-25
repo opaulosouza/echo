@@ -35,9 +35,9 @@ export function WatchItMove() {
           className="flex min-w-0 flex-[1_1_480px] flex-col gap-[18px] rounded-[28px] bg-ink p-7 text-white"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <PreviewAccount name="alex.old" label="From" />
+            <PreviewAccount name="sara.old" label="From" />
             <ArrowRight aria-hidden="true" className="size-7 text-accent" strokeWidth={2.2} />
-            <PreviewAccount name="alex.new" label="To" highlighted />
+            <PreviewAccount name="sara.new" label="To" highlighted />
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex justify-between font-heading text-base tracking-[0.04em] uppercase">
@@ -94,7 +94,7 @@ function PreviewAccount({
         )}
         aria-hidden="true"
       >
-        A
+        S
       </span>
       <div>
         <div className="text-sm font-semibold">{name}</div>
