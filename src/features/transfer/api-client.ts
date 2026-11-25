@@ -46,6 +46,14 @@ export class EchoApiClient implements TransferExecutor {
     return this.request('GET', '/api/accounts', accountsResponseSchema, { signal })
   }
 
+  saveAppKey(clientId: string): Promise<AccountsResponse> {
+    return this.request('PUT', '/api/app-key', accountsResponseSchema, { body: { clientId } })
+  }
+
+  forgetAppKey(): Promise<AccountsResponse> {
+    return this.request('DELETE', '/api/app-key', accountsResponseSchema)
+  }
+
   connectDemo(): Promise<AccountsResponse> {
     return this.request('POST', '/api/auth/demo', accountsResponseSchema)
   }

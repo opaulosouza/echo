@@ -16,7 +16,8 @@ interface ConnectScreenProps {
   summaries: Partial<Record<AccountRole, LibrarySummary>>
   connecting: AccountRole | null
   loadingAccounts: boolean
-  spotifyConfigured: boolean
+  appKey: string | null
+  onChangeKey: () => void
   notice: Notice | null
   onConnect: (role: AccountRole) => void
   onUseDemo: () => void
@@ -31,7 +32,8 @@ export function ConnectScreen({
   summaries,
   connecting,
   loadingAccounts,
-  spotifyConfigured,
+  appKey,
+  onChangeKey,
   notice,
   onConnect,
   onUseDemo,
@@ -52,6 +54,20 @@ export function ConnectScreen({
         <br />
         One library.
       </h1>
+
+      {appKey && (
+        <div className="rise -mt-6 inline-flex items-center gap-2.5 self-start rounded-full bg-black/20 py-1.5 pr-1.5 pl-3.5 text-[13px] [--i:1]">
+          Your Spotify app
+          <code className="font-mono">{appKey}</code>
+          <button
+            type="button"
+            onClick={onChangeKey}
+            className="press cursor-pointer rounded-full border border-white/60 px-3.5 py-1.5 font-semibold transition-colors hover:border-white"
+          >
+            Change key
+          </button>
+        </div>
+      )}
 
       {notice && <NoticeBanner notice={notice} />}
 
@@ -74,6 +90,7 @@ export function ConnectScreen({
               title="Old account"
               detail="Sign in with the account you are leaving"
               busy={loadingAccounts}
+              disabled={!appKey}
               onConnect={() => onConnect('source')}
             />
           )}
@@ -125,10 +142,11 @@ export function ConnectScreen({
       <div className="rise flex flex-wrap items-center justify-between gap-6 border-t border-white/35 pt-7 [--i:2]">
         <div className="flex max-w-[60ch] flex-col gap-2 text-sm">
           <p className="m-0">
-            Not the right account? Tap &quot;Not you?&quot; on Spotify&apos;s page. Nothing is
-            stored: access lives in an encrypted cookie and is deleted when you leave.
+            Spotify says you are not registered for this app? Add that account in User Management on
+            your Spotify app. Not the right account? Tap &quot;Not you?&quot; on Spotify&apos;s
+            page.
           </p>
-          {ready ? null : spotifyConfigured ? (
+          {ready ? null : appKey ? (
             <button
               type="button"
               onClick={onUseDemo}
@@ -137,8 +155,8 @@ export function ConnectScreen({
               Just looking? Explore with sample data
             </button>
           ) : (
-            <Button arrow variant="ink" size="sm" className="self-start" onClick={onUseDemo}>
-              Use sample accounts
+            <Button arrow variant="ink" size="sm" className="self-start" onClick={onChangeKey}>
+              Add your Client ID
             </Button>
           )}
         </div>

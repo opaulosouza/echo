@@ -1,6 +1,5 @@
 import 'server-only'
 import { z } from 'zod'
-import { AppError } from '@/core/domain/errors'
 
 const optionalString = z.preprocess(
   (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
@@ -15,12 +14,6 @@ const envSchema = z
     SESSION_SECRET: z
       .string({ error: 'SESSION_SECRET is required. Generate one with `openssl rand -base64 32`.' })
       .min(32, 'SESSION_SECRET must be at least 32 characters long.'),
-    SPOTIFY_CLIENT_ID: optionalString,
-    SPOTIFY_CLIENT_SECRET: optionalString,
-  })
-  .refine((env) => Boolean(env.SPOTIFY_CLIENT_ID) === Boolean(env.SPOTIFY_CLIENT_SECRET), {
-    message:
-      'Set both SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET, or neither to run in demo mode.',
   })
   .transform((env) => {
     const appUrl = new URL(
@@ -33,19 +26,11 @@ const envSchema = z
       isProduction: env.NODE_ENV === 'production',
       appOrigin: appUrl.origin,
       sessionSecret: env.SESSION_SECRET,
-      spotify:
-        env.SPOTIFY_CLIENT_ID && env.SPOTIFY_CLIENT_SECRET
-          ? {
-              clientId: env.SPOTIFY_CLIENT_ID,
-              clientSecret: env.SPOTIFY_CLIENT_SECRET,
-              redirectUri: `${appUrl.origin}/api/auth/callback`,
-            }
-          : null,
+      redirectUri: `${appUrl.origin}/api/auth/callback`,
     }
   })
 
 export type Env = z.output<typeof envSchema>
-export type SpotifyConfig = NonNullable<Env['spotify']>
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source)
@@ -63,15 +48,4 @@ let cachedEnv: Env | undefined
 export function getEnv(): Env {
   cachedEnv ??= parseEnv(process.env)
   return cachedEnv
-}
-
-export function requireSpotifyConfig(): SpotifyConfig {
-  const { spotify } = getEnv()
-  if (!spotify) {
-    throw new AppError(
-      'NOT_CONFIGURED',
-      'Spotify is not configured on this server. Try the demo, or run your own copy with your own Spotify app.',
-    )
-  }
-  return spotify
 }

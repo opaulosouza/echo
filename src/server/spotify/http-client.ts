@@ -12,7 +12,7 @@ const SERVER_ERROR_BACKOFF_MS = 400
 const DEFAULT_RETRY_AFTER_SECONDS = 1
 
 export const ACCOUNT_NOT_ALLOWED_MESSAGE =
-  'Spotify limits each developer app to 5 authorised accounts, so this public version only works for invited users. You can run your own copy from GitHub.'
+  'Spotify did not let this account in. Add it in User Management on your Spotify app, then connect again.'
 
 export interface TokenProvider {
   getAccessToken(): Promise<string>

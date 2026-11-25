@@ -2,6 +2,6 @@ export const siteLinks = {
   repository: 'https://github.com/opaulosouza/echo',
   author: 'https://paulosouza.pt',
   spotify: 'https://open.spotify.com',
-  login: '/api/auth/login?role=source',
+  spotifyDashboard: 'https://developer.spotify.com/dashboard',
   app: '/transfer',
 } as const

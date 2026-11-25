@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AccountRole } from '@/core/domain/library'
 import type { AppSession } from '../session/session'
 import type { StoredAccount } from '../session/session-data'
-import { connectAccount, connectDemoAccounts, describeAccounts, otherRole } from './accounts'
+import {
+  connectAccount,
+  connectDemoAccounts,
+  describeAccounts,
+  maskClientId,
+  otherRole,
+} from './accounts'
 
 vi.mock('../config/env', () => ({ getEnv: () => ({ spotify: null }) }))
 
@@ -27,6 +33,7 @@ function memorySession(): AppSession {
 function spotifyAccount(accountId: string): StoredAccount {
   return {
     provider: 'spotify',
+    clientId: 'c'.repeat(32),
     profile: {
       id: accountId,
       accountId,
@@ -42,8 +49,8 @@ describe('accounts', () => {
   it('connects both demo accounts', () => {
     const session = memorySession()
     connectDemoAccounts(session)
-    expect(describeAccounts(session)).toMatchObject({
-      spotifyConfigured: false,
+    expect(describeAccounts(session, null)).toMatchObject({
+      appKey: null,
       source: { provider: 'demo' },
       destination: { provider: 'demo' },
     })
@@ -68,8 +75,15 @@ describe('accounts', () => {
   it('never exposes tokens in the account view', () => {
     const session = memorySession()
     connectAccount(session, 'source', spotifyAccount('acc1'))
-    expect(JSON.stringify(describeAccounts(session))).not.toContain('refreshToken')
+    expect(JSON.stringify(describeAccounts(session, null))).not.toContain('refreshToken')
     expect(otherRole('source')).toBe('destination')
     expect(otherRole('destination')).toBe('source')
+  })
+
+  it('shows only the ends of the client id', () => {
+    expect(maskClientId('3f9a1c0be47d4a2c9e8f6b5a1d2c3e4f')).toBe('3f9a…3e4f')
+    expect(describeAccounts(memorySession(), '3f9a1c0be47d4a2c9e8f6b5a1d2c3e4f').appKey).toBe(
+      '3f9a…3e4f',
+    )
   })
 })

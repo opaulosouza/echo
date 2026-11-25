@@ -8,18 +8,15 @@ export interface Notice {
 }
 
 const accountNotAllowed =
-  'Spotify limits each developer app to 5 authorised accounts, so this public version only works for invited users. You can run your own copy from GitHub.'
+  'Spotify did not let this account in. Add its name and email in User Management on your Spotify app, then connect again.'
 
-export function authErrorNotice(code: string | null, repositoryUrl: string): Notice | null {
+export function authErrorNotice(code: string | null, dashboardUrl: string): Notice | null {
   if (!code || !(authErrorCodes as readonly string[]).includes(code)) return null
   const messages: Record<AuthErrorCode, Notice> = {
-    NOT_CONFIGURED: {
-      message:
-        'This copy of Echo has no Spotify app configured yet, so it can only run with sample data.',
-    },
+    NOT_CONFIGURED: { message: 'Add your Spotify Client ID first, then connect your accounts.' },
     ACCOUNT_NOT_ALLOWED: {
       message: accountNotAllowed,
-      action: { label: 'Run your own copy', href: repositoryUrl },
+      action: { label: 'Open Spotify dashboard', href: dashboardUrl },
     },
     ACCESS_DENIED: { message: 'Spotify sign in was cancelled. Try again when you are ready.' },
     INVALID_STATE: {
@@ -34,11 +31,11 @@ export function authErrorNotice(code: string | null, repositoryUrl: string): Not
   return messages[code as AuthErrorCode]
 }
 
-export function errorNotice(error: unknown, repositoryUrl: string): Notice {
+export function errorNotice(error: unknown, dashboardUrl: string): Notice {
   if (isAppError(error, 'ACCOUNT_NOT_ALLOWED')) {
     return {
       message: accountNotAllowed,
-      action: { label: 'Run your own copy', href: repositoryUrl },
+      action: { label: 'Open Spotify dashboard', href: dashboardUrl },
     }
   }
   if (isAppError(error, 'SESSION_EXPIRED') || isAppError(error, 'NOT_CONNECTED')) {

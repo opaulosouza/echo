@@ -34,8 +34,16 @@ export const accountViewSchema = z.object({
 })
 export type AccountView = z.infer<typeof accountViewSchema>
 
+export const clientIdSchema = z
+  .string()
+  .trim()
+  .regex(/^[0-9a-f]{32}$/i, 'A Client ID has 32 letters and numbers')
+  .transform((value) => value.toLowerCase())
+
+export const appKeyRequestSchema = z.object({ clientId: clientIdSchema })
+
 export const accountsResponseSchema = z.object({
-  spotifyConfigured: z.boolean(),
+  appKey: z.string().nullable(),
   source: accountViewSchema.nullable(),
   destination: accountViewSchema.nullable(),
 })

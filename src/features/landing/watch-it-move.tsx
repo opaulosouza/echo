@@ -23,7 +23,7 @@ export function WatchItMove() {
           </p>
           <ButtonAnchor
             arrow
-            href={siteLinks.login}
+            href={siteLinks.app}
             variant="ink"
             className="lift self-start px-[26px] py-[15px]"
           >

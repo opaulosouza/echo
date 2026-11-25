@@ -130,11 +130,11 @@ describe('SpotifyHttpClient', () => {
     )
   })
 
-  it('maps 403 to ACCOUNT_NOT_ALLOWED with the five-user explanation', async () => {
+  it('maps 403 to ACCOUNT_NOT_ALLOWED with the User Management hint', async () => {
     const { client } = setup(() => jsonResponse({ error: { message: 'no' } }, { status: 403 }))
     const error = await client.get('/me').catch((caught: unknown) => caught)
     expect(isAppError(error, 'ACCOUNT_NOT_ALLOWED')).toBe(true)
-    expect(error instanceof Error && error.message).toContain('5')
+    expect(error instanceof Error && error.message).toContain('User Management')
   })
 
   it('lets callers override the 403 mapping', async () => {

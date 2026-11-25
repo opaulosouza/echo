@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { TransferWizard } from '@/features/transfer/transfer-wizard'
+import { getEnv } from '@/server/config/env'
 
 export const metadata: Metadata = {
   title: 'Transfer',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function TransferPage() {
-  return <TransferWizard />
+  return <TransferWizard redirectUri={getEnv().redirectUri} />
 }

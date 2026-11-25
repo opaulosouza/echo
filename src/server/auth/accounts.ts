@@ -1,7 +1,6 @@
 import 'server-only'
 import type { AccountRole } from '@/core/domain/library'
 import type { AccountView, AccountsResponse } from '@/shared/contracts'
-import { getEnv } from '../config/env'
 import { demoProfiles } from '../demo/demo-data'
 import type { AppSession } from '../session/session'
 import type { StoredAccount } from '../session/session-data'
@@ -20,9 +19,13 @@ export function toAccountView(account: StoredAccount | null): AccountView | null
   }
 }
 
-export function describeAccounts(session: AppSession): AccountsResponse {
+export function maskClientId(clientId: string): string {
+  return `${clientId.slice(0, 4)}…${clientId.slice(-4)}`
+}
+
+export function describeAccounts(session: AppSession, appKey: string | null): AccountsResponse {
   return {
-    spotifyConfigured: getEnv().spotify !== null,
+    appKey: appKey ? maskClientId(appKey) : null,
     source: toAccountView(session.getAccount('source')),
     destination: toAccountView(session.getAccount('destination')),
   }

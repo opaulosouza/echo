@@ -2,7 +2,6 @@ import 'server-only'
 import { AppError } from '@/core/domain/errors'
 import type { AccountRole } from '@/core/domain/library'
 import type { MusicGateway } from '@/core/ports/music-gateway'
-import { requireSpotifyConfig } from './config/env'
 import { DemoMusicGateway } from './demo/demo-gateway'
 import type { AppSession } from './session/session'
 import { getSession } from './session/session'
@@ -36,11 +35,10 @@ function sessionTokenProvider(
   account: Extract<StoredAccount, { provider: 'spotify' }>,
   session: AppSession,
 ): TokenProvider {
-  const config = requireSpotifyConfig()
   let tokens = account.tokens
 
   async function refresh(): Promise<string> {
-    tokens = await refreshTokens(config, tokens)
+    tokens = await refreshTokens(account.clientId, tokens)
     session.setAccount(role, { ...account, tokens })
     await session.save()
     return tokens.accessToken

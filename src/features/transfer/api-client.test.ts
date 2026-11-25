@@ -4,7 +4,7 @@ import type { AppError } from '@/core/domain/errors'
 import { isAppError } from '@/core/domain/errors'
 import { EchoApiClient, toAppError } from './api-client'
 
-const accounts = { spotifyConfigured: false, source: null, destination: null }
+const accounts = { appKey: null, source: null, destination: null }
 
 describe('EchoApiClient', () => {
   it('calls the routes with JSON bodies and validates responses', async () => {

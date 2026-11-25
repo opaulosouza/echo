@@ -19,18 +19,20 @@ import { ChooseScreen } from './screens/choose-screen'
 import { ConnectScreen } from './screens/connect-screen'
 import { DoneScreen } from './screens/done-screen'
 import { LoadingScreen } from './screens/loading-screen'
+import { SetupScreen } from './screens/setup-screen'
 import { TransferScreen } from './screens/transfer-screen'
 import type { WizardSelection } from './selection'
 import { initialSelection, toTransferSelection } from './selection'
 import { useTransfer } from './use-transfer'
 
-type Screen = 'connect' | 'loading' | 'choose' | 'transfer' | 'done'
+type Screen = 'setup' | 'connect' | 'loading' | 'choose' | 'transfer' | 'done'
 
 const LOGIN_REDIRECT_DELAY_MS = 450
 const COUNT_UP_SETTLE_MS = 1600
 const DONE_PAUSE_MS = 700
 
 const screenTone: Record<Screen, { className: string; rings?: string }> = {
+  setup: { className: 'bg-accent', rings: '50% 115%' },
   connect: { className: 'bg-accent', rings: '50% 110%' },
   loading: { className: 'bg-accent' },
   choose: { className: 'bg-canvas' },
@@ -42,7 +44,7 @@ function wait(milliseconds: number) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
 }
 
-export function TransferWizard() {
+export function TransferWizard({ redirectUri }: { redirectUri: string }) {
   const router = useRouter()
   const [screen, setScreen] = useState<Screen>('connect')
   const [accounts, setAccounts] = useState<AccountsResponse | null>(null)
@@ -55,6 +57,7 @@ export function TransferWizard() {
   const [plan, setPlan] = useState<TransferPlan | null>(null)
   const [report, setReport] = useState<TransferReport | null>(null)
   const [cancelling, setCancelling] = useState(false)
+  const [savingKey, setSavingKey] = useState(false)
   const transfer = useTransfer()
   const firstScreen = useRef(true)
 
@@ -76,7 +79,7 @@ export function TransferWizard() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const authNotice = authErrorNotice(params.get('error'), siteLinks.repository)
+    const authNotice = authErrorNotice(params.get('error'), siteLinks.spotifyDashboard)
     if (params.size > 0) window.history.replaceState(null, '', window.location.pathname)
     let active = true
     apiClient
@@ -86,10 +89,11 @@ export function TransferWizard() {
         setAccounts(next)
         if (next.source) loadSummary('source')
         if (next.destination) loadSummary('destination')
+        if (!next.appKey && !next.source && !next.destination) setScreen('setup')
         if (authNotice) setNotice(authNotice)
       })
       .catch((error: unknown) => {
-        if (active) setNotice(authNotice ?? errorNotice(error, siteLinks.repository))
+        if (active) setNotice(authNotice ?? errorNotice(error, siteLinks.spotifyDashboard))
       })
     return () => {
       active = false
@@ -118,7 +122,7 @@ export function TransferWizard() {
     }, LOGIN_REDIRECT_DELAY_MS)
   }, [])
 
-  const useDemo = useCallback(async () => {
+  const startDemo = useCallback(async () => {
     try {
       setNotice(null)
       const next = await apiClient.connectDemo()
@@ -126,10 +130,35 @@ export function TransferWizard() {
       setSummaries({})
       loadSummary('source')
       loadSummary('destination')
+      go('connect')
     } catch (error) {
-      setNotice(errorNotice(error, siteLinks.repository))
+      setNotice(errorNotice(error, siteLinks.spotifyDashboard))
     }
-  }, [loadSummary])
+  }, [loadSummary, go])
+
+  const saveKey = useCallback(
+    async (clientId: string) => {
+      setSavingKey(true)
+      try {
+        setAccounts(await apiClient.saveAppKey(clientId))
+        go('connect')
+      } catch (error) {
+        setNotice(errorNotice(error, siteLinks.spotifyDashboard))
+      } finally {
+        setSavingKey(false)
+      }
+    },
+    [go],
+  )
+
+  const forgetKey = useCallback(async () => {
+    try {
+      setAccounts(await apiClient.forgetAppKey())
+      setNotice(null)
+    } catch (error) {
+      setNotice(errorNotice(error, siteLinks.spotifyDashboard))
+    }
+  }, [])
 
   const signOut = useCallback(async () => {
     transfer.cancel()
@@ -149,7 +178,7 @@ export function TransferWizard() {
       await wait(COUNT_UP_SETTLE_MS)
       go('choose')
     } catch (error) {
-      go('connect', errorNotice(error, siteLinks.repository))
+      go('connect', errorNotice(error, siteLinks.spotifyDashboard))
     }
   }, [go])
 
@@ -191,6 +220,9 @@ export function TransferWizard() {
   const source = accounts?.source ?? null
   const destination = accounts?.destination ?? null
   const header = useMemo(() => {
+    if (screen === 'setup') {
+      return { step: '00 / 03 · Set up', tone: 'red' as const, action: null }
+    }
     if (screen === 'connect') {
       return {
         step: '01 / 03 · Connect',
@@ -241,6 +273,18 @@ export function TransferWizard() {
         />
       )}
 
+      {screen === 'setup' && (
+        <SetupScreen
+          redirectUri={redirectUri}
+          currentKey={accounts?.appKey ?? null}
+          saving={savingKey}
+          notice={notice}
+          onSave={saveKey}
+          onKeep={() => go('connect')}
+          onForget={forgetKey}
+          onUseDemo={startDemo}
+        />
+      )}
       {screen === 'connect' && (
         <ConnectScreen
           source={source}
@@ -248,10 +292,11 @@ export function TransferWizard() {
           summaries={summaries}
           connecting={connecting}
           loadingAccounts={accounts === null}
-          spotifyConfigured={accounts?.spotifyConfigured ?? true}
+          appKey={accounts?.appKey ?? null}
+          onChangeKey={() => go('setup')}
           notice={notice}
           onConnect={connect}
-          onUseDemo={useDemo}
+          onUseDemo={startDemo}
           onContinue={readLibrary}
         />
       )}

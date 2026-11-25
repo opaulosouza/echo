@@ -5,10 +5,12 @@ import { getIronSession, sealData, unsealData } from 'iron-session'
 import type { AccountRole } from '@/core/domain/library'
 import { getEnv } from '../config/env'
 import type { OAuthState, SessionData, StoredAccount } from './session-data'
-import { oauthStateSchema, storedAccountSchema } from './session-data'
+import { appKeySchema, oauthStateSchema, storedAccountSchema } from './session-data'
 
 const SESSION_COOKIE = 'echo_session'
 const OAUTH_COOKIE = 'echo_oauth'
+const APP_KEY_COOKIE = 'echo_app'
+const APP_KEY_TTL_SECONDS = 60 * 60 * 24 * 365
 const SESSION_TTL_SECONDS = 60 * 60 * 24
 const OAUTH_TTL_SECONDS = 60 * 10
 
@@ -93,4 +95,34 @@ export async function consumeOAuthState(): Promise<OAuthState | null> {
   } catch {
     return null
   }
+}
+
+export async function getAppKey(): Promise<string | null> {
+  const cookieStore = await cookies()
+  const sealed = cookieStore.get(APP_KEY_COOKIE)?.value
+  if (!sealed) return null
+  try {
+    const data = await unsealData<unknown>(sealed, {
+      password: getEnv().sessionSecret,
+      ttl: APP_KEY_TTL_SECONDS,
+    })
+    const parsed = appKeySchema.safeParse(data)
+    return parsed.success ? parsed.data.clientId : null
+  } catch {
+    return null
+  }
+}
+
+export async function storeAppKey(clientId: string): Promise<void> {
+  const cookieStore = await cookies()
+  const sealed = await sealData(
+    { clientId },
+    { password: getEnv().sessionSecret, ttl: APP_KEY_TTL_SECONDS },
+  )
+  cookieStore.set(APP_KEY_COOKIE, sealed, { ...cookieSecurity(), maxAge: APP_KEY_TTL_SECONDS })
+}
+
+export async function clearAppKey(): Promise<void> {
+  const cookieStore = await cookies()
+  cookieStore.set(APP_KEY_COOKIE, '', { ...cookieSecurity(), maxAge: 0 })
 }

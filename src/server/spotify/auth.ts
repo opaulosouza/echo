@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import { AppError } from '@/core/domain/errors'
 import type { AccountRole } from '@/core/domain/library'
@@ -10,14 +11,25 @@ const TOKEN_EXPIRY_MARGIN_MS = 60_000
 
 export interface SpotifyAuthConfig {
   clientId: string
-  clientSecret: string
   redirectUri: string
+}
+
+export interface PkcePair {
+  verifier: string
+  challenge: string
+}
+
+export function createPkcePair(): PkcePair {
+  const verifier = randomBytes(48).toString('base64url')
+  const challenge = createHash('sha256').update(verifier).digest('base64url')
+  return { verifier, challenge }
 }
 
 export function buildAuthorizeUrl(
   config: SpotifyAuthConfig,
   role: AccountRole,
   state: string,
+  codeChallenge: string,
 ): string {
   const url = new URL('/authorize', SPOTIFY_ACCOUNTS_URL)
   url.search = new URLSearchParams({
@@ -26,6 +38,8 @@ export function buildAuthorizeUrl(
     redirect_uri: config.redirectUri,
     scope: scopesFor(role).join(' '),
     state,
+    code_challenge_method: 'S256',
+    code_challenge: codeChallenge,
     show_dialog: 'true',
   }).toString()
   return url.toString()
@@ -38,19 +52,16 @@ const tokenResponseSchema = z.object({
 })
 
 async function requestToken(
-  config: SpotifyAuthConfig,
-  body: URLSearchParams,
+  clientId: string,
+  params: Record<string, string>,
   fetchImpl: typeof fetch,
 ): Promise<z.infer<typeof tokenResponseSchema>> {
-  const credentials = Buffer.from(`${config.clientId}:${config.clientSecret}`).toString('base64')
+  const body = new URLSearchParams({ ...params, client_id: clientId })
   let response: Response
   try {
     response = await fetchImpl(new URL('/api/token', SPOTIFY_ACCOUNTS_URL), {
       method: 'POST',
-      headers: {
-        Authorization: `Basic ${credentials}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
       cache: 'no-store',
     })
@@ -71,15 +82,17 @@ async function requestToken(
 export async function exchangeCode(
   config: SpotifyAuthConfig,
   code: string,
+  codeVerifier: string,
   { fetchImpl = fetch, now = Date.now } = {},
 ): Promise<SpotifyTokens> {
   const token = await requestToken(
-    config,
-    new URLSearchParams({
+    config.clientId,
+    {
       grant_type: 'authorization_code',
       code,
       redirect_uri: config.redirectUri,
-    }),
+      code_verifier: codeVerifier,
+    },
     fetchImpl,
   )
   if (!token.refresh_token) throw new AppError('UPSTREAM', 'Spotify did not return a refresh token')
@@ -91,13 +104,13 @@ export async function exchangeCode(
 }
 
 export async function refreshTokens(
-  config: SpotifyAuthConfig,
+  clientId: string,
   tokens: SpotifyTokens,
   { fetchImpl = fetch, now = Date.now } = {},
 ): Promise<SpotifyTokens> {
   const token = await requestToken(
-    config,
-    new URLSearchParams({ grant_type: 'refresh_token', refresh_token: tokens.refreshToken }),
+    clientId,
+    { grant_type: 'refresh_token', refresh_token: tokens.refreshToken },
     fetchImpl,
   )
   return {
