@@ -13,8 +13,10 @@ export default function HomePage() {
     <>
       <SiteHeader />
       <main>
-        <Hero />
-        <Ticker />
+        <div className="flex min-h-dvh flex-col">
+          <Hero />
+          <Ticker />
+        </div>
         <HowItWorks />
         <WhatMoves />
         <WatchItMove />

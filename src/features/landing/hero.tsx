@@ -10,11 +10,11 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="rings overflow-hidden bg-accent text-white [--rings-at:50%_80%] md:[--rings-at:50%_75%]"
+      className="rings flex flex-1 flex-col overflow-hidden bg-accent text-white [--rings-at:50%_80%] md:[--rings-at:50%_75%]"
     >
       <div aria-hidden="true" className="h-[78px] md:h-[84px]" />
 
-      <div className="mx-auto flex max-w-[1320px] flex-col px-4 sm:px-8 md:grid md:min-h-[680px]">
+      <div className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col px-4 [--pw:min(120vw,700px,calc((100dvh-260px)/0.98))] sm:px-8 md:grid md:min-h-[480px] md:[--pw:min(700px,92vw,calc(100dvh-190px))]">
         <div className="rise relative z-[2] order-1 grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-2 pt-2 [--i:3] md:order-none md:flex md:max-w-[320px] md:flex-col md:items-start md:gap-3.5 md:self-end md:justify-self-start md:pt-0 md:pb-12 md:[grid-area:1/1]">
           <p className="m-0 font-heading text-[17px] leading-[1.15] font-semibold uppercase md:text-[22px]">
             Move your Spotify library
@@ -29,10 +29,10 @@ export function Hero() {
           </span>
         </div>
 
-        <div className="relative order-2 mt-1.5 h-[min(118vw,700px)] md:contents">
+        <div className="relative order-2 mt-1.5 min-h-[calc(var(--pw)*0.983)] flex-1 md:contents">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[16vw] flex h-[64vw] max-h-[340px] items-center justify-between md:static md:mt-[-40px] md:h-[340px] md:self-center md:[grid-area:1/1]"
+            className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--pw)*0.317)] flex h-[calc(var(--pw)*0.533)] max-h-[340px] items-center justify-between md:static md:mb-[calc(var(--pw)*0.543-170px)] md:h-[340px] md:self-end md:[grid-area:1/1]"
           >
             {waveform.map((bar, index) => (
               <span
@@ -46,7 +46,7 @@ export function Hero() {
             ))}
           </div>
 
-          <h1 className="rise absolute inset-x-0 top-0 m-0 text-center font-display text-[min(33vw,250px)] leading-[0.9] font-normal tracking-[0.01em] uppercase md:static md:mt-2 md:self-start md:text-[clamp(140px,25vw,360px)] md:[grid-area:1/1]">
+          <h1 className="rise absolute inset-x-0 bottom-[calc(var(--pw)*0.733)] m-0 text-center font-display text-[calc(var(--pw)*0.275)] leading-[0.9] font-normal tracking-[0.01em] uppercase md:static md:mb-[calc(var(--pw)*0.497)] md:self-end md:text-[clamp(140px,min(25vw,calc(var(--pw)*0.514)),360px)] md:[grid-area:1/1]">
             Echo
           </h1>
 
@@ -59,7 +59,7 @@ export function Hero() {
             fetchPriority="high"
             quality={90}
             sizes="(max-width: 767px) 120vw, 700px"
-            className="rise absolute bottom-0 left-1/2 z-[1] block h-auto w-[min(120vw,700px)] max-w-none -translate-x-1/2 [--i:2] md:relative md:bottom-auto md:left-auto md:w-[min(700px,92vw)] md:translate-x-0 md:self-end md:justify-self-center md:[grid-area:1/1]"
+            className="rise absolute bottom-0 left-1/2 z-[1] block h-auto w-[var(--pw)] max-w-none -translate-x-1/2 [--i:2] md:relative md:bottom-auto md:left-auto md:w-[var(--pw)] md:translate-x-0 md:self-end md:justify-self-center md:[grid-area:1/1]"
           />
 
           <div className="rise absolute inset-x-0 bottom-[18px] z-[2] [--i:4] md:relative md:inset-auto md:self-end md:justify-self-end md:pb-14 md:[grid-area:1/1]">
