@@ -1,9 +1,6 @@
 <p align="center">
   <img src="docs/brand.png" alt="Echo" width="240">
 </p>
-
-<h1 align="center">Echo</h1>
-
 <p align="center">
   Move your Spotify library to a new account. Free, open source, nothing stored.
 </p>
