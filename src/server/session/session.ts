@@ -7,8 +7,8 @@ import { getEnv } from '../config/env'
 import type { OAuthState, SessionData, StoredAccount } from './session-data'
 import { oauthStateSchema, storedAccountSchema } from './session-data'
 
-const SESSION_COOKIE = 'muda_session'
-const OAUTH_COOKIE = 'muda_oauth'
+const SESSION_COOKIE = 'echo_session'
+const OAUTH_COOKIE = 'echo_oauth'
 const SESSION_TTL_SECONDS = 60 * 60 * 24
 const OAUTH_TTL_SECONDS = 60 * 10
 

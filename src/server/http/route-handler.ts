@@ -38,7 +38,7 @@ export function assertSameOrigin(request: NextRequest) {
   const origin = request.headers.get('origin')
   const allowed = new Set([getEnv().appOrigin, request.nextUrl.origin])
   if (!origin || !allowed.has(origin)) {
-    throw new AppError('VALIDATION', 'Cross-origin request blocked')
+    throw new AppError('VALIDATION', 'Request blocked: it did not come from this site')
   }
 }
 

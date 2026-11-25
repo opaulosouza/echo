@@ -18,7 +18,7 @@ describe('parseEnv', () => {
   it('builds the redirect URI from APP_URL', () => {
     const env = parseEnv({
       NODE_ENV: 'production',
-      APP_URL: 'https://muda.example/',
+      APP_URL: 'https://echo.example/',
       SESSION_SECRET: secret,
       SPOTIFY_CLIENT_ID: 'id',
       SPOTIFY_CLIENT_SECRET: 'secret',
@@ -26,7 +26,7 @@ describe('parseEnv', () => {
     expect(env.spotify).toEqual({
       clientId: 'id',
       clientSecret: 'secret',
-      redirectUri: 'https://muda.example/api/auth/callback',
+      redirectUri: 'https://echo.example/api/auth/callback',
     })
     expect(env.isProduction).toBe(true)
   })
@@ -34,9 +34,9 @@ describe('parseEnv', () => {
   it('falls back to the Vercel production URL', () => {
     const env = parseEnv({
       SESSION_SECRET: secret,
-      VERCEL_PROJECT_PRODUCTION_URL: 'muda.vercel.app',
+      VERCEL_PROJECT_PRODUCTION_URL: 'echo.vercel.app',
     })
-    expect(env.appOrigin).toBe('https://muda.vercel.app')
+    expect(env.appOrigin).toBe('https://echo.vercel.app')
   })
 
   it('requires a long session secret', () => {

@@ -5,6 +5,7 @@ import type {
   BatchResult,
   CoverCopyResult,
   CreatedPlaylist,
+  LibrarySummary,
   Page,
   PlaylistDraft,
   PlaylistSummary,
@@ -20,6 +21,7 @@ import {
   createdPlaylistSchema,
   destinationPlaylistsResponseSchema,
   errorBodySchema,
+  librarySummarySchema,
   playlistTracksPageSchema,
   sourceLibrarySchema,
 } from '@/shared/contracts'
@@ -29,7 +31,7 @@ interface RequestOptions {
   signal?: AbortSignal
 }
 
-export class MudaApiClient implements TransferExecutor {
+export class EchoApiClient implements TransferExecutor {
   private readonly fetchImpl: typeof fetch
 
   constructor(fetchImpl: typeof fetch = (...args) => fetch(...args)) {
@@ -51,6 +53,12 @@ export class MudaApiClient implements TransferExecutor {
   logout(role?: AccountRole): Promise<AccountsResponse> {
     return this.request('POST', '/api/auth/logout', accountsResponseSchema, {
       body: role ? { role } : {},
+    })
+  }
+
+  getLibrarySummary(role: AccountRole, signal?: AbortSignal): Promise<LibrarySummary> {
+    return this.request('GET', `/api/accounts/summary?role=${role}`, librarySummarySchema, {
+      signal,
     })
   }
 
@@ -162,4 +170,4 @@ export function toAppError(status: number, payload: unknown): AppError {
   return new AppError(code, message, { retryAfterSeconds })
 }
 
-export const apiClient = new MudaApiClient()
+export const apiClient = new EchoApiClient()

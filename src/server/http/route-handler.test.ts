@@ -36,7 +36,7 @@ describe('apiRoute', () => {
       const response = await ok(request('POST', origin), {})
       expect(response.status).toBe(400)
       expect(await response.json()).toEqual({
-        error: { code: 'VALIDATION', message: 'Cross-origin request blocked' },
+        error: { code: 'VALIDATION', message: 'Request blocked: it did not come from this site' },
       })
     }
   })

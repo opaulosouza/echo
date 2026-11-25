@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { createFetchMock, jsonResponse } from '../../../test/fixtures/fetch-mock'
 import type { AppError } from '@/core/domain/errors'
 import { isAppError } from '@/core/domain/errors'
-import { MudaApiClient, toAppError } from './api-client'
+import { EchoApiClient, toAppError } from './api-client'
 
 const accounts = { spotifyConfigured: false, source: null, destination: null }
 
-describe('MudaApiClient', () => {
+describe('EchoApiClient', () => {
   it('calls the routes with JSON bodies and validates responses', async () => {
     const { fetchImpl, requests } = createFetchMock(
       () => jsonResponse(accounts),
@@ -19,8 +19,9 @@ describe('MudaApiClient', () => {
       () => jsonResponse({ playlists: [], likedTracks: [], savedAlbums: [], followedArtists: [] }),
       () => jsonResponse(accounts),
       () => jsonResponse(accounts),
+      () => jsonResponse({ playlists: 3, likedTracks: 9 }),
     )
-    const client = new MudaApiClient(fetchImpl)
+    const client = new EchoApiClient(fetchImpl)
 
     await expect(client.connectDemo()).resolves.toEqual(accounts)
     await client.createDestinationPlaylist({ name: 'Mix', description: '', isPublic: true })
@@ -32,6 +33,10 @@ describe('MudaApiClient', () => {
     await client.getSourceLibrary()
     await client.getAccounts()
     await client.logout('source')
+    await expect(client.getLibrarySummary('destination')).resolves.toEqual({
+      playlists: 3,
+      likedTracks: 9,
+    })
 
     expect(requests.map((r) => `${r.method} ${r.url.pathname}${r.url.search}`)).toEqual([
       'POST /api/auth/demo',
@@ -44,6 +49,7 @@ describe('MudaApiClient', () => {
       'GET /api/source/library',
       'GET /api/accounts',
       'POST /api/auth/logout',
+      'GET /api/accounts/summary?role=destination',
     ])
     expect(requests[3]?.body).toBe('{"sourcePlaylistId":"s"}')
     expect(requests[9]?.body).toBe('{"role":"source"}')
@@ -57,7 +63,7 @@ describe('MudaApiClient', () => {
         { status: 429 },
       ),
     )
-    const error = await new MudaApiClient(fetchImpl).getAccounts().catch((e: unknown) => e)
+    const error = await new EchoApiClient(fetchImpl).getAccounts().catch((e: unknown) => e)
     expect(isAppError(error, 'RATE_LIMITED')).toBe(true)
     expect((error as AppError).retryAfterSeconds).toBe(90)
   })
@@ -67,7 +73,7 @@ describe('MudaApiClient', () => {
       throw new TypeError('Failed to fetch')
     }
     const { fetchImpl } = createFetchMock(offline, offline, () => jsonResponse({ nope: 1 }))
-    const client = new MudaApiClient(fetchImpl)
+    const client = new EchoApiClient(fetchImpl)
     await expect(client.getAccounts()).rejects.toThrow('Network error')
     await expect(client.getAccounts(AbortSignal.abort())).rejects.toSatisfy((e) =>
       isAppError(e, 'ABORTED'),

@@ -12,7 +12,7 @@ const SERVER_ERROR_BACKOFF_MS = 400
 const DEFAULT_RETRY_AFTER_SECONDS = 1
 
 export const ACCOUNT_NOT_ALLOWED_MESSAGE =
-  'Spotify refused this account. While the app is in development mode, Spotify only lets up to 5 allowlisted users sign in. Try the demo, or self-host Muda with your own Spotify app.'
+  'Spotify limits each developer app to 5 authorised accounts, so this public version only works for invited users. You can run your own copy from GitHub.'
 
 export interface TokenProvider {
   getAccessToken(): Promise<string>
@@ -156,7 +156,7 @@ export class SpotifyHttpClient {
       ? new URL(pathOrUrl)
       : new URL(`${this.baseUrl}${pathOrUrl}`)
     if (url.origin !== new URL(this.baseUrl).origin) {
-      throw new AppError('UPSTREAM', 'Refusing to call a non-Spotify URL')
+      throw new AppError('UPSTREAM', 'Refusing to call a URL outside the Spotify API')
     }
     for (const [key, value] of Object.entries(query ?? {})) {
       if (value !== undefined) url.searchParams.set(key, String(value))

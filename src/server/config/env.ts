@@ -19,7 +19,8 @@ const envSchema = z
     SPOTIFY_CLIENT_SECRET: optionalString,
   })
   .refine((env) => Boolean(env.SPOTIFY_CLIENT_ID) === Boolean(env.SPOTIFY_CLIENT_SECRET), {
-    message: 'Set both SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET, or neither for demo-only mode.',
+    message:
+      'Set both SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET, or neither to run in demo mode.',
   })
   .transform((env) => {
     const appUrl = new URL(
@@ -69,7 +70,7 @@ export function requireSpotifyConfig(): SpotifyConfig {
   if (!spotify) {
     throw new AppError(
       'NOT_CONFIGURED',
-      'Spotify is not configured on this server. Use the demo or self-host with your own Spotify app.',
+      'Spotify is not configured on this server. Try the demo, or run your own copy with your own Spotify app.',
     )
   }
   return spotify
