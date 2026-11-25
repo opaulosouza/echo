@@ -25,13 +25,14 @@ import type { WizardSelection } from './selection'
 import { initialSelection, toTransferSelection } from './selection'
 import { useTransfer } from './use-transfer'
 
-type Screen = 'setup' | 'connect' | 'loading' | 'choose' | 'transfer' | 'done'
+type Screen = 'boot' | 'setup' | 'connect' | 'loading' | 'choose' | 'transfer' | 'done'
 
 const LOGIN_REDIRECT_DELAY_MS = 450
 const COUNT_UP_SETTLE_MS = 1600
 const DONE_PAUSE_MS = 700
 
 const screenTone: Record<Screen, { className: string; rings?: string }> = {
+  boot: { className: 'bg-accent', rings: '50% 115%' },
   setup: { className: 'bg-accent', rings: '50% 115%' },
   connect: { className: 'bg-accent', rings: '50% 110%' },
   loading: { className: 'bg-accent' },
@@ -46,7 +47,7 @@ function wait(milliseconds: number) {
 
 export function TransferWizard({ redirectUri }: { redirectUri: string }) {
   const router = useRouter()
-  const [screen, setScreen] = useState<Screen>('connect')
+  const [screen, setScreen] = useState<Screen>('boot')
   const [accounts, setAccounts] = useState<AccountsResponse | null>(null)
   const [summaries, setSummaries] = useState<Partial<Record<AccountRole, LibrarySummary>>>({})
   const [connecting, setConnecting] = useState<AccountRole | null>(null)
@@ -59,7 +60,8 @@ export function TransferWizard({ redirectUri }: { redirectUri: string }) {
   const [cancelling, setCancelling] = useState(false)
   const [savingKey, setSavingKey] = useState(false)
   const transfer = useTransfer()
-  const firstScreen = useRef(true)
+  const [entryScreen, setEntryScreen] = useState<Screen>('boot')
+  const previousScreen = useRef<Screen>('boot')
 
   const loadSummary = useCallback((role: AccountRole) => {
     apiClient
@@ -89,11 +91,16 @@ export function TransferWizard({ redirectUri }: { redirectUri: string }) {
         setAccounts(next)
         if (next.source) loadSummary('source')
         if (next.destination) loadSummary('destination')
-        if (!next.appKey && !next.source && !next.destination) setScreen('setup')
+        const entry = !next.appKey && !next.source && !next.destination ? 'setup' : 'connect'
+        setEntryScreen(entry)
+        setScreen(entry)
         if (authNotice) setNotice(authNotice)
       })
       .catch((error: unknown) => {
-        if (active) setNotice(authNotice ?? errorNotice(error, siteLinks.spotifyDashboard))
+        if (!active) return
+        setNotice(authNotice ?? errorNotice(error, siteLinks.spotifyDashboard))
+        setEntryScreen('connect')
+        setScreen('connect')
       })
     return () => {
       active = false
@@ -101,10 +108,9 @@ export function TransferWizard({ redirectUri }: { redirectUri: string }) {
   }, [loadSummary])
 
   useEffect(() => {
-    if (firstScreen.current) {
-      firstScreen.current = false
-      return
-    }
+    const previous = previousScreen.current
+    previousScreen.current = screen
+    if (previous === 'boot' || screen === 'boot') return
     scrollToTop({ immediate: true })
     document.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true })
   }, [screen])
@@ -253,7 +259,7 @@ export function TransferWizard({ redirectUri }: { redirectUri: string }) {
 
   return (
     <div
-      key={screen}
+      key={screen === 'boot' || screen === entryScreen ? 'entry' : screen}
       className={cn(
         'screen flex min-h-dvh flex-col text-white',
         tone.className,
