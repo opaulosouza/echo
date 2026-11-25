@@ -140,6 +140,18 @@ describe('SpotifyMusicGateway reads', () => {
     )
   })
 
+  it('reads library totals with two tiny requests', async () => {
+    const { gateway, requests } = setup([
+      () => page([{}], 'next', 142),
+      () => page([{}], 'next', 1812),
+    ])
+    await expect(gateway.getLibrarySummary()).resolves.toEqual({
+      playlists: 142,
+      likedTracks: 1812,
+    })
+    expect(requests.map((r) => r.url.searchParams.get('limit'))).toEqual(['1', '1'])
+  })
+
   it('reads the profile', async () => {
     const { gateway } = setup([() => jsonResponse({ id: 'me', display_name: 'Me' })])
     await expect(gateway.getProfile()).resolves.toMatchObject({ id: 'me', displayName: 'Me' })

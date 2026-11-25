@@ -4,6 +4,7 @@ import type {
   AccountProfile,
   BatchResult,
   CreatedPlaylist,
+  LibrarySummary,
   Page,
   PlaylistDraft,
   PlaylistSummary,
@@ -59,6 +60,15 @@ export class DemoMusicGateway implements MusicGateway {
     return demoSourceLibrary()
   }
 
+  async getLibrarySummary(): Promise<LibrarySummary> {
+    await this.simulateLatency()
+    if (this.kind === 'destination') {
+      return { playlists: demoPlaylists('destination').length, likedTracks: 0 }
+    }
+    const library = demoSourceLibrary()
+    return { playlists: library.playlists.length, likedTracks: library.likedTracks.length }
+  }
+
   async listPlaylists(): Promise<PlaylistSummary[]> {
     await this.simulateLatency()
     return demoPlaylists(this.kind)
@@ -108,7 +118,7 @@ export class DemoMusicGateway implements MusicGateway {
 
   private assertDestination() {
     if (this.kind !== 'destination') {
-      throw new AppError('VALIDATION', 'The demo source account is read-only')
+      throw new AppError('VALIDATION', 'The demo source account cannot be changed')
     }
   }
 

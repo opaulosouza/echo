@@ -4,6 +4,7 @@ import type {
   AccountProfile,
   BatchResult,
   CreatedPlaylist,
+  LibrarySummary,
   Page,
   PlaylistDraft,
   PlaylistSummary,
@@ -65,6 +66,17 @@ export class SpotifyMusicGateway implements MusicGateway {
       this.listFollowedArtists(),
     ])
     return { playlists, likedTracks, savedAlbums, followedArtists }
+  }
+
+  async getLibrarySummary(): Promise<LibrarySummary> {
+    const [playlists, likedTracks] = await Promise.all([
+      this.client.get('/me/playlists', { query: { limit: 1 } }),
+      this.client.get('/me/tracks', { query: { limit: 1 } }),
+    ])
+    return {
+      playlists: parsePaging(playlists).total ?? 0,
+      likedTracks: parsePaging(likedTracks).total ?? 0,
+    }
   }
 
   listPlaylists(): Promise<PlaylistSummary[]> {

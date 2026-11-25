@@ -4,6 +4,7 @@ import type {
   BatchResult,
   CreatedPlaylist,
   FollowedArtist,
+  LibrarySummary,
   Page,
   PlaylistDraft,
   PlaylistSummary,
@@ -68,6 +69,11 @@ export const sourceLibrarySchema = z.object({
   savedAlbums: z.array(savedItemSchema),
   followedArtists: z.array(followedArtistSchema),
 }) satisfies z.ZodType<SourceLibrary>
+
+export const librarySummarySchema = z.object({
+  playlists: z.number().int().nonnegative(),
+  likedTracks: z.number().int().nonnegative(),
+}) satisfies z.ZodType<LibrarySummary>
 
 export const playlistTracksQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(1_000_000).default(0),

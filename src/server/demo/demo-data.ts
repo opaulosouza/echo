@@ -36,47 +36,19 @@ export function demoId(prefix: string, index: number): string {
   return `demo${prefix}${index.toString(36).padStart(4, '0')}`
 }
 
-const artistNames = [
-  'Neon Harbor',
-  'The Paper Lanterns',
-  'Velvet Static',
-  'Mira Sol',
-  'Atlas Fold',
-  'Juniper Wolf',
-  'Low Tide Club',
-  'Orbit Garden',
-  'Saint Avenue',
-  'Coral Engines',
-  'Night Swim',
-  'Ivy Static',
-  'Glass Parade',
-  'Northbound',
-  'Honey Arcade',
-  'Moth & Lamp',
-  'Quiet Reactor',
-  'Sunday Satellites',
-  'Lia Moreno',
-  'Kite Theory',
-  'Brass Lungs',
-  'Pale Comet',
-  'The Long Weekend',
-  'Echo Ranch',
-  'Copper Fields',
-] as const
-
 export const demoProfiles: Record<DemoAccountKind, AccountProfile> = {
   source: {
     id: 'demosource',
     accountId: 'demo-source-account',
-    displayName: 'Alex (old account)',
-    imageUrl: null,
+    displayName: 'alex.old',
+    imageUrl: '/avatar-example.webp',
     provider: 'demo',
   },
   destination: {
     id: 'demodestination',
     accountId: 'demo-destination-account',
-    displayName: 'Alex (new account)',
-    imageUrl: null,
+    displayName: 'alex.new',
+    imageUrl: '/avatar-example.webp',
     provider: 'demo',
   },
 }
@@ -93,164 +65,58 @@ interface PlaylistSeed {
   unavailable: number
 }
 
+function own(name: string, trackCount: number, extra: Partial<PlaylistSeed> = {}): PlaylistSeed {
+  return {
+    name,
+    description: '',
+    ownership: 'owned',
+    ownerName: 'alex.old',
+    trackCount,
+    isPublic: true,
+    hasCustomCover: false,
+    localFiles: 0,
+    unavailable: 0,
+    ...extra,
+  }
+}
+
+function followed(name: string, ownerName: string, trackCount: number): PlaylistSeed {
+  return own(name, trackCount, { ownership: 'followed', ownerName, hasCustomCover: true })
+}
+
 const sourcePlaylistSeeds: PlaylistSeed[] = [
-  {
-    name: 'Road Trip 2024',
-    description: 'Windows down &amp; volume up',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 148,
-    isPublic: true,
+  own('Late night drives', 86, {
+    description: 'City lights &amp; slow songs.',
     hasCustomCover: true,
-    localFiles: 2,
     unavailable: 1,
-  },
-  {
-    name: 'Deep Focus',
-    description: 'Instrumental tracks to keep you in the zone.',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 86,
-    isPublic: false,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Sunday Morning Coffee',
-    description: '',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 42,
-    isPublic: true,
-    hasCustomCover: true,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Gym Rotation',
-    description: 'No skips. Ever.',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 64,
-    isPublic: false,
-    hasCustomCover: false,
-    localFiles: 1,
-    unavailable: 0,
-  },
-  {
-    name: 'Late Night Drive',
-    description: 'City lights, slow songs.',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 57,
-    isPublic: true,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 2,
-  },
-  {
-    name: 'Wedding Dance Floor',
-    description: 'For Sam &#x26; Jo',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 112,
-    isPublic: true,
-    hasCustomCover: true,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Demos & Rough Mixes',
-    description: 'Local recordings from the band.',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 9,
-    isPublic: false,
-    hasCustomCover: false,
-    localFiles: 9,
-    unavailable: 0,
-  },
-  {
-    name: 'Rainy Day Indie',
-    description: '',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 73,
-    isPublic: true,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Flatmates Party Queue',
-    description: 'Everyone adds two songs.',
-    ownership: 'collaborative',
-    ownerName: 'Jordan',
-    trackCount: 38,
-    isPublic: false,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Today’s Top Hits',
-    description: 'The hottest 50.',
-    ownership: 'followed',
-    ownerName: 'Spotify',
-    trackCount: 50,
-    isPublic: true,
-    hasCustomCover: true,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Lo-fi Beats',
-    description: 'Beats to relax and study to.',
-    ownership: 'followed',
-    ownerName: 'Spotify',
-    trackCount: 300,
-    isPublic: true,
-    hasCustomCover: true,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'Indie Workshop',
-    description: 'Curated by a friend.',
-    ownership: 'followed',
-    ownerName: 'Riley',
-    trackCount: 61,
-    isPublic: true,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 0,
-  },
+  }),
+  own('Gym rotation', 52, { isPublic: false }),
+  followed('Focus flow', 'Lena M.', 60),
+  own('Sunday coffee', 41, { description: 'Slow mornings.' }),
+  own('Road trip 2025', 133, { hasCustomCover: true, localFiles: 2 }),
+  followed('Indie discoveries', 'Marco R.', 75),
+  own('Old school hip hop', 210, { unavailable: 2 }),
+  own('Wedding playlist', 64, { description: 'For Sam &#x26; Jo.', hasCustomCover: true }),
+  followed('Lofi study', 'Spotify fan', 120),
+  own('Summer 2024', 98),
+  own('Rainy day', 37, { isPublic: false }),
+  followed('Jazz evenings', 'Ana P.', 48),
+  own('Throwback Thursdays', 77),
+  own('Band demos', 9, { isPublic: false, localFiles: 9 }),
+  own('Flatmates party queue', 58, { ownership: 'collaborative', ownerName: 'Jordan' }),
+  own('Morning run', 45),
+  followed('Fresh finds weekly', 'Spotify fan', 30),
+  own('Cooking at home', 39),
+  own('Deep work', 112, { isPublic: false, hasCustomCover: true }),
+  own('Acoustic covers', 54),
+  followed('Brazilian classics', 'Rafa S.', 92),
+  own('Dinner party', 46),
+  own('Songs of the year', 100, { hasCustomCover: true }),
+  own('Sleep sounds', 28, { isPublic: false }),
 ]
 
 const destinationPlaylistSeeds: PlaylistSeed[] = [
-  {
-    name: 'Deep Focus',
-    description: 'Already moved by hand.',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 20,
-    isPublic: false,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 0,
-  },
-  {
-    name: 'New Discoveries',
-    description: '',
-    ownership: 'owned',
-    ownerName: 'Alex',
-    trackCount: 12,
-    isPublic: true,
-    hasCustomCover: false,
-    localFiles: 0,
-    unavailable: 0,
-  },
+  own('Gym rotation', 20, { ownerName: 'alex.new' }),
 ]
 
 function toSummary(seed: PlaylistSeed, id: string): PlaylistSummary {
@@ -283,16 +149,14 @@ export function demoPlaylistTracks(playlistId: string): PlaylistTrack[] {
     isLocal: false,
   }))
   for (let local = 0; local < seed.localFiles; local += 1) {
-    const position = Math.floor(random() * tracks.length)
-    tracks[position] = {
-      uri: `spotify:local:Alex:Demos:Rough+mix+${local + 1}:180`,
+    tracks[Math.floor(random() * tracks.length)] = {
+      uri: `spotify:local:alex:demos:take+${local + 1}:180`,
       isLocal: true,
     }
   }
   for (let missing = 0; missing < seed.unavailable; missing += 1) {
-    const position = Math.floor(random() * tracks.length)
-    tracks[position] = {
-      uri: `spotify:track:${DEMO_UNAVAILABLE_MARKER}${missing}`,
+    tracks[Math.floor(random() * tracks.length)] = {
+      uri: `spotify:track:${DEMO_UNAVAILABLE_MARKER}${index}x${missing}`,
       isLocal: false,
     }
   }
@@ -301,10 +165,9 @@ export function demoPlaylistTracks(playlistId: string): PlaylistTrack[] {
 
 function savedItems(type: 'track' | 'album', count: number, seed: number): SavedItem[] {
   const random = createRandom(seed)
-  const newest = Date.UTC(2026, 9, 1)
-  let addedAt = newest
+  let addedAt = Date.UTC(2026, 9, 1)
   return Array.from({ length: count }, (_, index) => {
-    addedAt -= Math.floor(random() * 3 * 24 * 60 * 60 * 1000) + 60_000
+    addedAt -= Math.floor(random() * 2 * 24 * 60 * 60 * 1000) + 60_000
     return {
       uri: `spotify:${type}:${demoId(type === 'track' ? 'lk' : 'al', index)}`,
       addedAt: new Date(addedAt).toISOString(),
@@ -312,18 +175,54 @@ function savedItems(type: 'track' | 'album', count: number, seed: number): Saved
   })
 }
 
+const artistFirstWords = [
+  'Neon',
+  'Velvet',
+  'Paper',
+  'Golden',
+  'Quiet',
+  'Copper',
+  'Silver',
+  'Lunar',
+  'Coral',
+  'Honey',
+  'Glass',
+  'Static',
+  'Northern',
+  'Midnight',
+  'Wild',
+] as const
+const artistSecondWords = [
+  'Harbor',
+  'Lanterns',
+  'Engines',
+  'Parade',
+  'Satellites',
+  'Reactor',
+  'Fields',
+  'Theory',
+  'Arcade',
+  'Wolves',
+  'Rivers',
+  'Comets',
+  'Gardens',
+  'Echoes',
+] as const
+
 function followedArtists(): FollowedArtist[] {
-  return artistNames.map((name, index) => ({
-    uri: `spotify:artist:${demoId('ar', index)}`,
-    name,
-  }))
+  return Array.from({ length: 210 }, (_, index) => {
+    const first = artistFirstWords[index % artistFirstWords.length]
+    const second =
+      artistSecondWords[Math.floor(index / artistFirstWords.length) % artistSecondWords.length]
+    return { uri: `spotify:artist:${demoId('ar', index)}`, name: `${first} ${second}` }
+  })
 }
 
 export function demoSourceLibrary(): SourceLibrary {
   return {
     playlists: demoPlaylists('source'),
-    likedTracks: savedItems('track', 326, 11),
-    savedAlbums: savedItems('album', 41, 23),
+    likedTracks: savedItems('track', 1812, 11),
+    savedAlbums: savedItems('album', 94, 23),
     followedArtists: followedArtists(),
   }
 }

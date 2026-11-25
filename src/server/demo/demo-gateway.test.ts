@@ -18,6 +18,11 @@ describe('DemoMusicGateway', () => {
     )
   })
 
+  it('summarises both libraries', async () => {
+    await expect(source.getLibrarySummary()).resolves.toEqual({ playlists: 24, likedTracks: 1812 })
+    await expect(destination.getLibrarySummary()).resolves.toEqual({ playlists: 1, likedTracks: 0 })
+  })
+
   it('lists liked songs newest first', async () => {
     const { likedTracks } = await source.getLibrary()
     const dates = likedTracks.map((item) => Date.parse(item.addedAt))
@@ -25,7 +30,7 @@ describe('DemoMusicGateway', () => {
   })
 
   it('pages playlist tracks deterministically, including local files', async () => {
-    const playlist = demoPlaylists('source')[0]
+    const playlist = demoPlaylists('source').find((p) => p.name === 'Road trip 2025')
     if (!playlist) throw new Error('missing demo playlist')
     const firstPage = await source.getPlaylistTracks(playlist.id, 0, 100)
     const again = await source.getPlaylistTracks(playlist.id, 0, 100)
@@ -43,7 +48,7 @@ describe('DemoMusicGateway', () => {
 
   it('has a destination with a playlist that also exists on the source', async () => {
     const names = (await destination.listPlaylists()).map((p) => p.name)
-    expect(names).toContain('Deep Focus')
+    expect(names).toContain('Gym rotation')
     expect((await destination.getLibrary()).likedTracks).toEqual([])
     expect((await destination.getProfile()).provider).toBe('demo')
   })
