@@ -4,67 +4,87 @@ import { EchoLoader } from '@/components/ui/echo-loader'
 import { siteLinks } from '@/config/site'
 import { waveform } from './content'
 
+const WAVE_BOX_HEIGHT = 340
+
 export function Hero() {
   return (
-    <section id="top" className="rings overflow-hidden bg-accent text-white [--rings-at:50%_75%]">
-      <div aria-hidden="true" className="h-[132px] sm:h-[84px]" />
+    <section
+      id="top"
+      className="rings overflow-hidden bg-accent text-white [--rings-at:50%_80%] md:[--rings-at:50%_75%]"
+    >
+      <div aria-hidden="true" className="h-[78px] md:h-[84px]" />
 
-      <div className="mx-auto grid max-w-[1320px] px-5 sm:px-8 md:min-h-[680px]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none mt-[-40px] flex h-[340px] items-center justify-between self-center [grid-area:1/1]"
-        >
-          {waveform.map((bar, index) => (
-            <span
-              key={index}
-              className="w-[3px] rounded-[4px] bg-white sm:w-1"
-              style={{ height: bar.height, opacity: bar.opacity }}
-            />
-          ))}
-        </div>
-
-        <h1 className="rise mt-2 self-start text-center font-display text-[clamp(140px,25vw,360px)] leading-[0.9] font-normal tracking-[0.01em] uppercase [grid-area:1/1]">
-          Echo
-        </h1>
-
-        <Image
-          src="/hero.webp"
-          alt="Woman with curly hair wearing silver headphones"
-          width={1448}
-          height={1086}
-          loading="eager"
-          fetchPriority="high"
-          quality={90}
-          sizes="(max-width: 760px) 92vw, 700px"
-          className="rise relative z-[1] mt-[clamp(96px,16vw,190px)] block h-auto w-[min(700px,92vw)] self-end justify-self-center [--i:2] [grid-area:1/1] md:mt-0"
-        />
-
-        <div className="rise relative z-[2] flex max-w-[320px] flex-col gap-3.5 self-end justify-self-start py-8 [--i:3] md:pb-12 md:[grid-area:1/1]">
-          <p className="m-0 font-heading text-[22px] leading-[1.15] font-semibold uppercase">
+      <div className="mx-auto flex max-w-[1320px] flex-col px-4 sm:px-8 md:grid md:min-h-[680px]">
+        <div className="rise relative z-[2] order-1 grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-2 pt-2 [--i:3] md:order-none md:flex md:max-w-[320px] md:flex-col md:items-start md:gap-3.5 md:self-end md:justify-self-start md:pt-0 md:pb-12 md:[grid-area:1/1]">
+          <p className="m-0 font-heading text-[17px] leading-[1.15] font-semibold uppercase md:text-[22px]">
             Move your Spotify library
             <br />
             to a new account.
           </p>
-          <span className="font-display text-[72px] leading-[0.9]">FREE.</span>
-          <span className="text-[13px]">Open source · No passwords stored</span>
+          <span className="font-display text-[58px] leading-[0.85] md:text-[72px] md:leading-[0.9]">
+            FREE.
+          </span>
+          <span className="col-span-2 text-xs opacity-90 md:text-[13px] md:opacity-100">
+            Open source · No passwords stored
+          </span>
         </div>
 
-        <div className="rise relative z-[2] self-end justify-self-start pb-10 [--i:4] md:justify-self-end md:pb-14 md:[grid-area:1/1]">
-          <a
-            href={siteLinks.login}
-            className="glass nudge press flex items-center gap-3.5 rounded-full py-2.5 pr-[22px] pl-2.5 text-white"
+        <div className="relative order-2 mt-1.5 h-[min(118vw,700px)] md:contents">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-[16vw] flex h-[64vw] max-h-[340px] items-center justify-between md:static md:mt-[-40px] md:h-[340px] md:self-center md:[grid-area:1/1]"
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-white text-accent">
-              <EchoLoader height={20} barWidth={3} gap={2} />
-            </span>
-            <span className="flex flex-col leading-[1.2]">
-              <span className="font-heading text-lg font-semibold tracking-[0.05em] uppercase">
-                Log in with Spotify
+            {waveform.map((bar, index) => (
+              <span
+                key={index}
+                className="w-[3px] rounded-[4px] bg-white md:w-1"
+                style={{
+                  height: `${(bar.height / WAVE_BOX_HEIGHT) * 100}%`,
+                  opacity: bar.opacity,
+                }}
+              />
+            ))}
+          </div>
+
+          <h1 className="rise absolute inset-x-0 top-0 m-0 text-center font-display text-[min(33vw,250px)] leading-[0.9] font-normal tracking-[0.01em] uppercase md:static md:mt-2 md:self-start md:text-[clamp(140px,25vw,360px)] md:[grid-area:1/1]">
+            Echo
+          </h1>
+
+          <Image
+            src="/hero.webp"
+            alt="Woman with curly hair wearing silver headphones"
+            width={1448}
+            height={1086}
+            loading="eager"
+            fetchPriority="high"
+            quality={90}
+            sizes="(max-width: 767px) 120vw, 700px"
+            className="rise absolute bottom-0 left-1/2 z-[1] block h-auto w-[min(120vw,700px)] max-w-none -translate-x-1/2 [--i:2] md:relative md:bottom-auto md:left-auto md:w-[min(700px,92vw)] md:translate-x-0 md:self-end md:justify-self-center md:[grid-area:1/1]"
+          />
+
+          <div className="rise absolute inset-x-0 bottom-[18px] z-[2] [--i:4] md:relative md:inset-auto md:self-end md:justify-self-end md:pb-14 md:[grid-area:1/1]">
+            <a
+              href={siteLinks.login}
+              className="glass nudge press flex w-full items-center gap-3 rounded-full py-2 pr-[18px] pl-2 text-white md:w-auto md:gap-3.5 md:py-2.5 md:pr-[22px] md:pl-2.5"
+            >
+              <span className="flex size-11 flex-none items-center justify-center rounded-full bg-white text-accent md:size-12">
+                <EchoLoader height={20} barWidth={3} gap={2} />
               </span>
-              <span className="text-xs opacity-85">Quick and secure. Nothing stored.</span>
-            </span>
-            <ArrowRight aria-hidden="true" className="nudge-arrow size-5" strokeWidth={2.2} />
-          </a>
+              <span className="flex flex-col leading-[1.2]">
+                <span className="font-heading text-base font-semibold tracking-[0.05em] uppercase md:text-lg">
+                  Log in with Spotify
+                </span>
+                <span className="text-[11px] opacity-85 md:text-xs">
+                  Quick and secure. Nothing stored.
+                </span>
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="nudge-arrow ml-auto size-5 flex-none"
+                strokeWidth={2.2}
+              />
+            </a>
+          </div>
         </div>
       </div>
     </section>
