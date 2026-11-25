@@ -52,11 +52,12 @@ It is also a reference project: a Next.js 16 modular monolith with ports and ada
 
 There are no Echo accounts, no Google sign in and no sign up. **Logging in is "Log in with Spotify"**, once for the old account and once for the new one.
 
-1. Echo sends you to Spotify's official authorization page. Your password never reaches Echo.
-2. Spotify sends back a one time code, which the server exchanges for access tokens using the app's client secret.
-3. The tokens are stored **only** in an encrypted, `httpOnly` cookie in your browser. The JavaScript running on the page cannot read them.
-4. There is no database. No library data, no personal data and no tokens are stored on the server or written to logs.
-5. **Sign out** deletes the cookie. The session also expires on its own after 24 hours.
+1. Each person uses their own free Spotify developer app and pastes only its **Client ID** into Echo. It is kept in an encrypted cookie on that device.
+2. Echo sends you to Spotify's official authorization page. Your password never reaches Echo.
+3. Spotify sends back a one time code, which the server exchanges for access tokens with PKCE (Authorization Code with Proof Key). No client secret is ever needed or stored.
+4. The tokens are stored **only** in an encrypted, `httpOnly` cookie in your browser. The JavaScript running on the page cannot read them.
+5. There is no database. No library data, no personal data and no tokens are stored on the server or written to logs.
+6. **Sign out** deletes the cookie. The session also expires on its own after 24 hours.
 
 The second login uses `show_dialog=true`, so Spotify always shows the account picker. If it shows the old account again, tap **"Not you?"** and sign in with the new one. Echo refuses to use the same account on both sides.
 
@@ -121,10 +122,10 @@ The full write up, including error handling, retries and tradeoffs, is in [docs/
 
 ## Set up Spotify
 
-You need a free Spotify developer app. Since February 2026, apps in development mode have a few rules:
+Every person who uses Echo brings their own free Spotify developer app, because Spotify allows only 5 users per app in development mode. The transfer page walks through it, and it takes about three minutes. The rules since February 2026:
 
 1. **The app owner needs Spotify Premium.** If the subscription lapses, the app stops working.
-2. **Up to 5 people** can use the app, and each one must be added by hand in User Management.
+2. **Up to 5 people** can use each app, and each one must be added by hand in User Management.
 3. **Redirect URIs cannot use `localhost`.** Use the loopback address `127.0.0.1` instead.
 
 Step by step:
@@ -134,8 +135,8 @@ Step by step:
    1. `http://127.0.0.1:3000/api/auth/callback` for local development.
    2. `https://your-domain.com/api/auth/callback` for your deployment.
 3. Under **Which API/SDKs are you planning to use?**, select **Web API**, accept the terms and save.
-4. Open the app **Settings** and copy the **Client ID** and **Client secret**.
-5. Open **User Management** and add the name and Spotify email of every account that will use the app, including both of your own accounts. Remember the limit of 5.
+4. Open **User Management** and add the name and Spotify email of the new account. The owner, your old account, is already in.
+5. Open the app **Settings**, copy the **Client ID** and paste it on the Echo transfer page. Echo never asks for the client secret.
 
 ## Run it locally
 
@@ -151,12 +152,10 @@ cp .env.example .env.local
 
 Edit `.env.local`:
 
-| Variable                | Required | Description                                                                                        |
-| ----------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `APP_URL`               | No       | Public URL of the app. Defaults to `http://127.0.0.1:3000`, or to the production domain on Vercel. |
-| `SESSION_SECRET`        | Yes      | At least 32 characters. Generate one with `openssl rand -base64 32`.                               |
-| `SPOTIFY_CLIENT_ID`     | No       | From the Spotify Dashboard.                                                                        |
-| `SPOTIFY_CLIENT_SECRET` | No       | From the Spotify Dashboard. Set both or neither.                                                   |
+| Variable         | Required | Description                                                                                        |
+| ---------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `APP_URL`        | No       | Public URL of the app. Defaults to `http://127.0.0.1:3000`, or to the production domain on Vercel. |
+| `SESSION_SECRET` | Yes      | At least 32 characters. Generate one with `openssl rand -base64 32`.                               |
 
 Then start the app and open <http://127.0.0.1:3000> (not `localhost`, or Spotify will reject the redirect):
 
@@ -164,7 +163,7 @@ Then start the app and open <http://127.0.0.1:3000> (not `localhost`, or Spotify
 npm run dev
 ```
 
-Without the Spotify variables Echo runs in **demo mode**: the transfer page offers two sample accounts and every write is simulated.
+The transfer page asks for your Client ID on the first visit. To explore without Spotify, pick **Explore with sample data**: two sample accounts where every write is simulated.
 
 ### Scripts
 
@@ -181,18 +180,14 @@ Without the Spotify variables Echo runs in **demo mode**: the transfer page offe
 ## Deploy on Vercel
 
 1. Push the repository to GitHub and import it in [Vercel](https://vercel.com/new).
-2. Add the environment variables: `SESSION_SECRET`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `APP_URL` if you use a custom domain.
-3. Deploy, then add `https://your-domain/api/auth/callback` to the Redirect URIs of your Spotify app.
+2. Add the environment variables: `SESSION_SECRET`, and `APP_URL` if you use a custom domain.
+3. Deploy. Each user adds `https://your-domain/api/auth/callback` to the Redirect URIs of their own Spotify app.
 
 Any host that runs Next.js 16 on Node 22 works the same way. The library route uses `maxDuration = 60`, so very large libraries need a plan that allows 60 second functions.
 
-### Self hosting
-
-Because of the 5 user limit, the public version of Echo only works for invited accounts. To move your own library, create your own Spotify app (above) and run Echo locally or on your own deployment. It takes about ten minutes.
-
 ## Known limitations
 
-1. **5 users per Spotify app** in development mode, and the app owner needs Premium.
+1. **Each person needs their own Spotify app**, because of the 5 user limit in development mode, and the app owner needs Premium.
 2. **Other people's playlists are followed, not copied.** Spotify only returns the tracks of playlists you own or collaborate on.
 3. **Local files cannot be transferred.** They are skipped and counted in the report.
 4. **Followed artists may fail.** Spotify's February 2026 changes removed the old follow endpoint and do not list artists as a library type. Echo tries both and reports what Spotify refuses.

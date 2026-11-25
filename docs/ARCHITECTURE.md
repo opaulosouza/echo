@@ -135,6 +135,8 @@ Version specific behavior is isolated in the adapter too. For example, `PUT /me/
 
 `iron-session` stores the connected accounts in one encrypted cookie: profile, access token, refresh token and expiry. Tokens are refreshed on the server, a minute before they expire or after a `401`, and the cookie is updated in the same response. The OAuth `state` lives in a separate cookie scoped to `/api/auth` that expires after 10 minutes and is deleted as soon as the callback reads it.
 
+Each user brings their own Spotify app, because a Spotify app in development mode serves only 5 users. The user pastes the Client ID once; it is sealed in a third cookie, `echo_app`, that lasts a year. Login uses Authorization Code with PKCE: the code verifier travels in the OAuth state cookie and the token requests send only `client_id`, so no client secret exists anywhere. Each connected account remembers the Client ID it was authorized with, which is the one used to refresh its tokens. A database was considered and rejected: the Client ID is needed before login, when Echo does not yet know who the user is, so there is nothing to look it up by.
+
 ## Decisions and tradeoffs
 
 | Decision                                                  | Why                                                                                                                      | Cost                                                                             |

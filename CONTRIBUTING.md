@@ -9,7 +9,7 @@ Thanks for taking the time to help. This guide explains how to run the project, 
 3. Copy the environment file: `cp .env.example .env.local`, then set `SESSION_SECRET` (`openssl rand -base64 32`).
 4. Start the dev server: `npm run dev`, then open <http://127.0.0.1:3000>.
 
-Without Spotify credentials the app runs in demo mode with sample accounts, which is enough for most UI and logic work. To test against real accounts, follow the Spotify setup in the [README](README.md#set-up-spotify).
+The demo mode with sample accounts is enough for most UI and logic work. To test against real accounts, create your own Spotify app as described in the [README](README.md#set-up-spotify) and paste its Client ID on the transfer page.
 
 ## Checks
 
