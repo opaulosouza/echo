@@ -11,7 +11,7 @@ export function FinalCta() {
           <br />
           Same soundtrack.
         </h2>
-        <ButtonLink href={siteLinks.app} variant="light" size="lg" className="lift">
+        <ButtonLink arrow href={siteLinks.app} variant="light" size="lg" className="lift">
           Start transfer
         </ButtonLink>
       </Reveal>

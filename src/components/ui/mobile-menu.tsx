@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { cn } from './cn'
 import type { GlassNavLink } from './glass-nav'
 import { setScrollLocked } from './smooth-scroll'
@@ -120,6 +121,7 @@ export function MobileMenu({ links, activeId, onSelect, cta }: MobileMenuProps) 
           className="press mt-2 flex h-[54px] items-center justify-center rounded-full bg-white text-base font-semibold text-ink"
         >
           {cta.label}
+          <ArrowRight aria-hidden="true" className="nudge-arrow size-[18px]" strokeWidth={2.2} />
         </Link>
       </nav>
     </>

@@ -55,11 +55,11 @@ export function DoneScreen({ report, destinationName, onRetry, onHome }: DoneScr
         <p className="m-0 max-w-[70ch] text-[15px]">{reportNotes(report)}</p>
         <div className="flex flex-wrap gap-3">
           {failed ? (
-            <Button variant="light" size="lg" onClick={onRetry}>
+            <Button arrow variant="light" size="lg" onClick={onRetry}>
               Try again
             </Button>
           ) : (
-            <ButtonAnchor href={siteLinks.spotify} variant="light" size="lg" className="lift">
+            <ButtonAnchor arrow href={siteLinks.spotify} variant="light" size="lg" className="lift">
               Open Spotify
             </ButtonAnchor>
           )}

@@ -169,7 +169,13 @@ export function ChooseScreen({
             <Button variant="quiet" className="px-4" onClick={onBack}>
               Back
             </Button>
-            <Button variant="light" className="px-7" disabled={nothingSelected} onClick={onStart}>
+            <Button
+              arrow
+              variant="light"
+              className="px-7"
+              disabled={nothingSelected}
+              onClick={onStart}
+            >
               Start transfer
             </Button>
           </div>

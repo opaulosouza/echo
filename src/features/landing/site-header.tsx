@@ -32,6 +32,7 @@ export function SiteHeader() {
         </div>
         <div className="hidden md:block">
           <ButtonLink
+            arrow
             href={siteLinks.app}
             variant="light"
             size="sm"

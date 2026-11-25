@@ -137,17 +137,18 @@ export function ConnectScreen({
               Just looking? Explore with sample data
             </button>
           ) : (
-            <Button variant="ink" size="sm" className="self-start" onClick={onUseDemo}>
+            <Button arrow variant="ink" size="sm" className="self-start" onClick={onUseDemo}>
               Use sample accounts
             </Button>
           )}
         </div>
         {ready ? (
-          <Button variant="light" size="lg" className="pop px-[30px]" onClick={onContinue}>
+          <Button arrow variant="light" size="lg" className="pop px-[30px]" onClick={onContinue}>
             Continue
           </Button>
         ) : (
           <Button
+            arrow
             variant="shade"
             size="lg"
             className="px-[30px] text-white/70"
@@ -231,6 +232,7 @@ function EmptyAccount({
         </div>
       </div>
       <Button
+        arrow
         variant="light"
         className={cn('self-start', disabled && 'opacity-50')}
         disabled={disabled || busy}

@@ -22,6 +22,7 @@ export function WatchItMove() {
             with Spotify in seconds. We never store your data.
           </p>
           <ButtonAnchor
+            arrow
             href={siteLinks.login}
             variant="ink"
             className="lift self-start px-[26px] py-[15px]"
