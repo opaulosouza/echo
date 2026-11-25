@@ -39,7 +39,7 @@ export class DemoMusicGateway implements MusicGateway {
 
   constructor(kind: DemoAccountKind, options: DemoGatewayOptions = {}) {
     this.kind = kind
-    this.latencyMs = options.latencyMs ?? 120
+    this.latencyMs = options.latencyMs ?? 60
     this.sleep = options.sleep ?? defaultSleep
   }
 
