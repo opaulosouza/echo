@@ -1,0 +1,19 @@
+import { Marquee } from '@/components/ui/marquee'
+import { ticker } from './content'
+
+export function Ticker() {
+  return (
+    <div className="bg-black py-[26px] whitespace-nowrap">
+      <Marquee durationSeconds={40}>
+        <div className="flex items-center gap-[22px] pr-[22px] font-heading text-[30px] font-bold text-accent uppercase">
+          {ticker.map((word, index) => (
+            <span key={index} className="inline-flex items-center gap-[22px]">
+              <span>✦</span>
+              {word}
+            </span>
+          ))}
+        </div>
+      </Marquee>
+    </div>
+  )
+}
