@@ -27,7 +27,10 @@ export function createFetchMock(...responders: Responder[]) {
   const fetchImpl = vi.fn(async (input: string | URL | Request, init: RequestInit = {}) => {
     const request: RecordedRequest = {
       method: init.method ?? 'GET',
-      url: new URL(input instanceof Request ? input.url : input.toString()),
+      url: new URL(
+        input instanceof Request ? input.url : input.toString(),
+        'http://127.0.0.1:3000',
+      ),
       headers: new Headers(init.headers),
       body: typeof init.body === 'string' ? init.body : init.body ? String(init.body) : null,
     }
