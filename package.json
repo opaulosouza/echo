@@ -36,7 +36,6 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.1"
   },
   "description": "Move your Spotify library between accounts: playlists, liked songs, albums and followed artists.",
