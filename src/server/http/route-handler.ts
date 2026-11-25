@@ -34,10 +34,20 @@ export function apiRoute<Context>(handler: Handler<Context>): Handler<Context> {
   }
 }
 
+function originHost(origin: string): string | null {
+  try {
+    return new URL(origin).host
+  } catch {
+    return null
+  }
+}
+
 export function assertSameOrigin(request: NextRequest) {
   const origin = request.headers.get('origin')
-  const allowed = new Set([getEnv().appOrigin, request.nextUrl.origin])
-  if (!origin || !allowed.has(origin)) {
+  const requestHost =
+    request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ?? request.headers.get('host')
+  const sameHost = origin !== null && requestHost !== null && originHost(origin) === requestHost
+  if (!origin || (origin !== getEnv().appOrigin && !sameHost)) {
     throw new AppError('VALIDATION', 'Request blocked: it did not come from this site')
   }
 }

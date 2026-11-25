@@ -10,8 +10,15 @@ vi.mock('../config/env', () => ({
 
 const ok = apiRoute(async () => Response.json({ ok: true }))
 
-function request(method: string, origin?: string, url = 'http://127.0.0.1:3000/api/x') {
-  return new NextRequest(url, { method, headers: origin ? { origin } : {} })
+function request(
+  method: string,
+  origin?: string,
+  url = 'http://127.0.0.1:3000/api/x',
+  extraHeaders: Record<string, string> = {},
+) {
+  const headers: Record<string, string> = { host: new URL(url).host, ...extraHeaders }
+  if (origin) headers.origin = origin
+  return new NextRequest(url, { method, headers })
 }
 
 describe('apiRoute', () => {
@@ -26,6 +33,16 @@ describe('apiRoute', () => {
   it('accepts mutations from the request host, for preview deployments', async () => {
     const response = await ok(
       request('PUT', 'https://preview.example', 'https://preview.example/api/x'),
+      {},
+    )
+    expect(response.status).toBe(200)
+  })
+
+  it('accepts the host forwarded by a proxy such as Vercel', async () => {
+    const response = await ok(
+      request('POST', 'https://echo.example', 'http://internal:3000/api/x', {
+        'x-forwarded-host': 'echo.example',
+      }),
       {},
     )
     expect(response.status).toBe(200)
