@@ -76,7 +76,7 @@ export function SetupScreen({
 
       {notice && <NoticeBanner notice={notice} />}
 
-      <div className="rise grid items-start gap-8 [--i:2] md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-14">
+      <div className="rise grid grid-cols-1 items-start gap-8 [--i:2] md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-14">
         <ol className="m-0 flex list-none flex-col p-0">
           <Step number={1} title="Open the Spotify dashboard">
             Log in with your <b className="font-semibold text-white">old account</b>. It becomes the
@@ -214,7 +214,7 @@ export function SetupScreen({
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
-    <li className="grid grid-cols-[40px_1fr] gap-3 border-t border-white/30 py-[22px] last:border-b md:grid-cols-[56px_1fr] md:gap-4">
+    <li className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 border-t border-white/30 py-[22px] last:border-b md:grid-cols-[56px_minmax(0,1fr)] md:gap-4">
       <span aria-hidden="true" className="font-display text-[30px] leading-none md:text-[40px]">
         {number}
       </span>
