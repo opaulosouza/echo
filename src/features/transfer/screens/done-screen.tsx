@@ -2,9 +2,9 @@
 
 import type { TransferReport } from '@/core/transfer/transfer-report'
 import { Button, ButtonAnchor } from '@/components/ui/button'
+import { RollingNumber } from '@/components/ui/rolling-number'
 import { siteLinks } from '@/config/site'
 import { formatNumber, plural } from '../format'
-import { useCountUp } from '../use-count-up'
 
 interface DoneScreenProps {
   report: TransferReport
@@ -46,8 +46,13 @@ export function DoneScreen({ report, destinationName, onRetry, onHome }: DoneScr
       </div>
 
       <dl className="rise m-0 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] border-t-2 border-white [--i:1]">
-        {stats.map((stat) => (
-          <Stat key={stat.label} label={stat.label} value={stat.value} />
+        {stats.map((stat, index) => (
+          <Stat
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            delayMs={250 + index * 110}
+          />
         ))}
       </dl>
 
@@ -72,13 +77,13 @@ export function DoneScreen({ report, destinationName, onRetry, onHome }: DoneScr
   )
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
-  const shown = useCountUp(value, 1400)
+function Stat({ label, value, delayMs }: { label: string; value: number; delayMs: number }) {
   return (
     <div className="flex flex-col-reverse pt-6 pr-6">
       <dt className="font-heading text-base tracking-[0.06em] uppercase">{label}</dt>
       <dd className="m-0 font-display text-[80px] leading-none tabular-nums">
-        {formatNumber(shown)}
+        <RollingNumber value={formatNumber(value)} startFromZero delayMs={delayMs} />
+        <span className="sr-only">{formatNumber(value)}</span>
       </dd>
     </div>
   )

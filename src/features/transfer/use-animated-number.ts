@@ -1,15 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from './use-reduced-motion'
 
 export function useAnimatedNumber(target: number, smoothingMs = 220): number {
-  const reducedMotion = useReducedMotion()
   const [value, setValue] = useState(target)
   const valueRef = useRef(target)
 
   useEffect(() => {
-    if (reducedMotion) return
     let frame = 0
     let last = performance.now()
     const step = (now: number) => {
@@ -24,7 +21,7 @@ export function useAnimatedNumber(target: number, smoothingMs = 220): number {
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [target, smoothingMs, reducedMotion])
+  }, [target, smoothingMs])
 
-  return reducedMotion ? target : value
+  return value
 }

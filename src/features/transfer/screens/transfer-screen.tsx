@@ -1,5 +1,6 @@
 'use client'
 
+import type { CSSProperties } from 'react'
 import { Check } from 'lucide-react'
 import type { PlaylistSummary } from '@/core/domain/library'
 import type { TransferPlan } from '@/core/transfer/transfer-plan'
@@ -7,12 +8,22 @@ import type { TransferStage } from '@/core/transfer/transfer-runner'
 import { cn } from '@/components/ui/cn'
 import { EchoLoader } from '@/components/ui/echo-loader'
 import { Marquee } from '@/components/ui/marquee'
+import { RollingNumber } from '@/components/ui/rolling-number'
 import { Cover } from '../components/cover'
 import { formatNumber } from '../format'
 import type { TransferProgress } from '../use-transfer'
 import { useAnimatedNumber } from '../use-animated-number'
 
 type VisibleStage = Exclude<TransferStage, 'preparing' | 'done'>
+
+const WAVE_BARS = Array.from({ length: 56 }, (_, index) => {
+  const value = Math.abs(Math.sin(index * 0.55) * Math.cos(index * 0.17)) * 0.85 + 0.15
+  return {
+    height: Math.round(value * 100),
+    duration: Number((1.1 + ((index * 7) % 11) / 10).toFixed(2)),
+    delay: Number((-((index * 13) % 17) / 10).toFixed(2)),
+  }
+})
 
 const stageOrder: TransferStage[] = [
   'preparing',
@@ -72,30 +83,34 @@ export function TransferScreen({ plan, progress }: TransferScreenProps) {
   const percent = Math.min(100, Math.floor(smooth * 100 + 0.0001))
   const currentIndex = stageOrder.indexOf(progress?.stage ?? 'preparing')
   const label = currentLabel(progress)
+  const labelKey = progress?.waitingSeconds != null ? 'waiting' : (progress?.stage ?? 'preparing')
+  const waiting = progress?.waitingSeconds != null
+  const lit = Math.round(smooth * WAVE_BARS.length)
 
   return (
     <>
       <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col gap-9 px-5 pt-4 pb-10 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-8">
-          <div className="rise flex flex-col gap-2.5">
-            <span
-              aria-hidden="true"
-              className="font-display text-[clamp(120px,21vw,300px)] leading-[0.82] tabular-nums"
-            >
-              {percent}%
-            </span>
-            <h1 data-screen-title tabIndex={-1} className="m-0 text-lg font-normal outline-none">
+        <div className="rise flex flex-col gap-2.5">
+          <RollingNumber
+            value={`${percent}%`}
+            className="font-display text-[clamp(120px,21vw,300px)]"
+          />
+          <h1
+            data-screen-title
+            tabIndex={-1}
+            className="m-0 min-h-7 text-lg font-normal tabular-nums outline-none"
+          >
+            <span key={labelKey} className="label-in block">
               {label}
-            </h1>
-            <p role="status" className="sr-only">
-              {progress && progress.stage in stageLabels
-                ? `${stageLabels[progress.stage as VisibleStage]} in progress`
-                : finished
-                  ? 'Transfer finished'
-                  : 'Preparing transfer'}
-            </p>
-          </div>
-          <EchoLoader height={150} barWidth={18} gap={12} className="rise mb-[18px] [--i:1]" />
+            </span>
+          </h1>
+          <p role="status" className="sr-only">
+            {progress && progress.stage in stageLabels
+              ? `${stageLabels[progress.stage as VisibleStage]} in progress`
+              : finished
+                ? 'Transfer finished'
+                : 'Preparing transfer'}
+          </p>
         </div>
 
         <div
@@ -104,33 +119,61 @@ export function TransferScreen({ plan, progress }: TransferScreenProps) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="rise h-3.5 overflow-hidden rounded-full bg-black/22 [--i:2]"
+          className={cn(
+            'rise flex h-[120px] items-center justify-between [--i:1] md:h-[170px]',
+            waiting && 'wave-paused',
+          )}
         >
-          <div
-            className="h-full origin-left rounded-full bg-white will-change-transform"
-            style={{ transform: `scaleX(${smooth})` }}
-          />
+          {WAVE_BARS.map((bar, index) => (
+            <span
+              key={index}
+              className={cn(
+                'wave-bar w-[3px] flex-none rounded-[4px] bg-white transition-opacity duration-500 ease-(--ease-out) md:w-1',
+                index < lit || index === lit ? 'opacity-100' : 'opacity-25',
+              )}
+              style={
+                {
+                  height: `${bar.height}%`,
+                  '--wave-duration': `${bar.duration}s`,
+                  '--wave-delay': `${bar.delay}s`,
+                } as CSSProperties
+              }
+            />
+          ))}
         </div>
 
         <ul className="rise m-0 flex list-none flex-wrap gap-2.5 p-0 [--i:3]">
           {stagesInPlan(plan).map((stage) => {
             const index = stageOrder.indexOf(stage)
             const state = index < currentIndex ? 'done' : index === currentIndex ? 'now' : 'next'
+            const stageRatio =
+              state === 'now' && progress && progress.stageTotal > 0
+                ? Math.min(1, progress.stageCompleted / progress.stageTotal)
+                : 0
             return (
               <li
                 key={stage}
                 className={cn(
-                  'inline-flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm font-semibold transition-[background-color,color,border-color] duration-500 ease-(--ease-out)',
+                  'relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border px-4 py-2.5 text-sm font-semibold transition-[background-color,color,border-color] duration-500 ease-(--ease-out)',
                   state === 'done' && 'border-white bg-white text-accent',
-                  state === 'now' && 'border-transparent bg-black/22 text-white',
+                  state === 'now' && 'border-white/45 bg-transparent text-white',
                   state === 'next' && 'border-white/45 bg-transparent text-white',
                 )}
               >
-                {state === 'now' && <EchoLoader height={14} barWidth={3} gap={2} />}
+                {state === 'now' && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-black/22 transition-transform duration-500 ease-(--ease-out)"
+                    style={{ transform: `translateX(${(stageRatio - 1) * 100}%)` }}
+                  />
+                )}
+                {state === 'now' && (
+                  <EchoLoader height={14} barWidth={3} gap={2} className="relative" />
+                )}
                 {state === 'done' && (
                   <Check aria-hidden="true" className="pop size-4" strokeWidth={3} />
                 )}
-                {stageLabels[stage]}
+                <span className="relative">{stageLabels[stage]}</span>
                 <span className="sr-only">
                   {state === 'done' ? ', done' : state === 'now' ? ', in progress' : ', up next'}
                 </span>
